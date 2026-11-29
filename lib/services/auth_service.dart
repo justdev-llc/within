@@ -29,7 +29,16 @@ enum SignUpOutcome {
 /// Accounts are optional: when Supabase isn't configured the client is null,
 /// [isAvailable] is false and every action fails with a friendly message.
 class AuthService {
-  AuthService(this._client);
+  AuthService(this._client) {
+    // Logs launches with a saved session, sign ins, sign outs and token
+    // refreshes, whichever screen caused them.
+    _client?.auth.onAuthStateChange.listen(
+      (state) => _log(
+        'state ${state.event.name}, user ${state.session?.user.id ?? 'none'}',
+      ),
+      onError: (Object error) => _log('state error: $error'),
+    );
+  }
 
   final SupabaseClient? _client;
 
@@ -40,6 +49,9 @@ class AuthService {
   /// Supabase saves the session on the device, so this stays true across
   /// launches until [signOut].
   bool get isSignedIn => currentUser != null;
+
+  /// Null for an Apple account that hid its email.
+  String? get email => currentUser?.email;
 
   /// The name friends will see, captured at sign-up.
   String? get displayName =>
@@ -54,21 +66,33 @@ class AuthService {
     required String password,
   }) async {
     final response = await _run(
+      'sign up ${_mask(email)}',
       () => _auth.signUp(
         email: email.trim(),
         password: password,
         data: {'display_name': name.trim()},
       ),
     );
+    final user = response.user;
+    // With email confirmation on, an already-registered email "succeeds" with
+    // no identities rather than erroring, so log that too.
+    _log(
+      'sign up result: user ${user?.id}, '
+      'session ${response.session != null}, '
+      'identities ${user?.identities?.length}',
+    );
     return response.session == null
         ? SignUpOutcome.confirmEmail
         : SignUpOutcome.signedIn;
   }
 
-  Future<void> signIn({required String email, required String password}) =>
-      _run(
-        () => _auth.signInWithPassword(email: email.trim(), password: password),
-      );
+  Future<void> signIn({required String email, required String password}) async {
+    final response = await _run(
+      'log in ${_mask(email)}',
+      () => _auth.signInWithPassword(email: email.trim(), password: password),
+    );
+    _log('log in result: user ${response.user?.id}');
+  }
 
   /// Signs in (or up) with the native Apple sheet. Returns false if the user
   /// closed the sheet, which isn't an error.
@@ -78,6 +102,7 @@ class AuthService {
     // token was minted for this request.
     final rawNonce = auth.generateRawNonce();
     final AuthorizationCredentialAppleID credential;
+    _log('Apple: opening sheet');
     try {
       credential = await SignInWithApple.getAppleIDCredential(
         scopes: [
@@ -87,19 +112,28 @@ class AuthService {
         nonce: sha256.convert(utf8.encode(rawNonce)).toString(),
       );
     } on SignInWithAppleAuthorizationException catch (error) {
-      if (error.code == AuthorizationErrorCode.canceled) return false;
-      debugPrint('Apple sign-in error (${error.code}): ${error.message}');
+      if (error.code == AuthorizationErrorCode.canceled) {
+        _log('Apple: sheet closed by user');
+        return false;
+      }
+      _log('Apple: sheet failed (${error.code.name}): ${error.message}');
       throw const AuthFailure('Couldn’t sign in with Apple. Please try again.');
-    } on Exception catch (error) {
-      debugPrint('Apple sign-in error: $error');
+    } on Exception catch (error, stack) {
+      _log('Apple: sheet failed: $error\n$stack');
       throw const AuthFailure('Couldn’t sign in with Apple. Please try again.');
     }
 
+    // Presence only; the values are personal.
+    _log(
+      'Apple: got credential, token ${credential.identityToken != null}, '
+      'email ${credential.email != null}, name ${credential.givenName != null}',
+    );
     final idToken = credential.identityToken;
     if (idToken == null) {
       throw const AuthFailure('Couldn’t sign in with Apple. Please try again.');
     }
     await _run(
+      'Apple: Supabase sign in',
       () => auth.signInWithIdToken(
         provider: OAuthProvider.apple,
         idToken: idToken,
@@ -115,16 +149,19 @@ class AuthService {
     ].whereType<String>().join(' ').trim();
     if (name.isNotEmpty && displayName == null) {
       await _run(
+        'Apple: save name',
         () => auth.updateUser(UserAttributes(data: {'display_name': name})),
       );
     }
     return true;
   }
 
-  Future<void> sendPasswordReset(String email) =>
-      _run(() => _auth.resetPasswordForEmail(email.trim()));
+  Future<void> sendPasswordReset(String email) => _run(
+    'password reset ${_mask(email)}',
+    () => _auth.resetPasswordForEmail(email.trim()),
+  );
 
-  Future<void> signOut() => _run(() => _auth.signOut());
+  Future<void> signOut() => _run('sign out', () => _auth.signOut());
 
   GoTrueClient get _auth {
     final client = _client;
@@ -134,18 +171,53 @@ class AuthService {
     return client.auth;
   }
 
-  Future<T> _run<T>(Future<T> Function() action) async {
+  /// Runs a Supabase call, logging start, success and the full error, and
+  /// turning failures into [AuthFailure]s.
+  Future<T> _run<T>(String what, Future<T> Function() action) async {
+    _log('$what: started');
     try {
-      return await action();
-    } on AuthFailure {
+      final result = await action();
+      _log('$what: succeeded');
+      return result;
+    } on AuthFailure catch (failure) {
+      _log('$what: failed: ${failure.message}');
       rethrow;
     } on AuthException catch (error) {
-      debugPrint('Auth error (${error.code}): ${error.message}');
+      _log(
+        '$what: failed: ${error.runtimeType} code ${error.code}, '
+        'status ${error.statusCode}, message "${error.message}"',
+      );
+      if (error.statusCode == '401') _logKey();
       throw AuthFailure(messageFor(error));
-    } on Exception catch (error) {
-      debugPrint('Auth error: $error');
+    } on Exception catch (error, stack) {
+      _log('$what: failed unexpectedly: $error\n$stack');
       throw const AuthFailure('Something went wrong. Please try again.');
     }
+  }
+
+  // debugPrint also reaches the device log in release and TestFlight builds,
+  // so never pass it passwords or tokens.
+  static void _log(String message) => debugPrint('[Auth] $message');
+
+  /// Which key the requests carried, masked, for "Invalid API key" errors.
+  void _logKey() {
+    final headers = _client?.auth.headers ?? const {};
+    String mask(String? v) => v == null
+        ? 'none'
+        : '${v.substring(0, v.length.clamp(0, 22))}…'
+              '${v.substring((v.length - 4).clamp(0, v.length))} (${v.length} chars)';
+    _log(
+      'sent apikey ${mask(headers['apikey'])}, '
+      'Authorization ${mask(headers['Authorization'])}',
+    );
+  }
+
+  /// "jeet@example.com" → "j***@example.com": enough to tell accounts apart.
+  static String _mask(String email) {
+    final address = email.trim();
+    final at = address.indexOf('@');
+    if (at < 1) return '(invalid email)';
+    return '${address[0]}***${address.substring(at)}';
   }
 
   /// Maps Supabase error codes to plain language. The codes are the strings

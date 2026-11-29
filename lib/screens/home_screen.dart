@@ -1,14 +1,17 @@
 import 'dart:async';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
 import '../models/teaching.dart';
 import '../services/auth_service.dart';
+import '../services/friends_service.dart';
 import '../services/teaching_service.dart';
 import '../services/widget_service.dart';
 import '../widgets/teaching_card.dart';
 import '../widgets/widget_instructions.dart';
+import 'friends_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -16,12 +19,14 @@ class HomeScreen extends StatefulWidget {
     required this.teachingService,
     required this.widgetService,
     required this.authService,
+    required this.friendsService,
     this.clock = DateTime.now,
   });
 
   final TeachingService teachingService;
   final WidgetService widgetService;
   final AuthService authService;
+  final FriendsService friendsService;
 
   /// Injectable for tests.
   final DateTime Function() clock;
@@ -74,8 +79,65 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     });
   }
 
+  void _openFriends() {
+    Navigator.of(context).push(
+      CupertinoPageRoute<void>(
+        builder: (_) => FriendsScreen(friendsService: widget.friendsService),
+      ),
+    );
+  }
+
+  Future<void> _showAccount() {
+    final auth = widget.authService;
+    return showCupertinoModalPopup<void>(
+      context: context,
+      builder: (context) => CupertinoActionSheet(
+        title: Text(auth.displayName ?? 'Your account'),
+        message: auth.email == null ? null : Text(auth.email!),
+        actions: [
+          CupertinoActionSheetAction(
+            isDestructiveAction: true,
+            onPressed: () async {
+              Navigator.of(context).pop();
+              // The app swaps to the log in screen once this lands.
+              try {
+                await auth.signOut();
+              } on AuthFailure catch (failure) {
+                if (mounted) _alert('Couldn’t sign out', failure.message);
+              }
+            },
+            child: const Text('Sign out'),
+          ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+      ),
+    );
+  }
+
+  void _alert(String title, String message) {
+    showCupertinoDialog<void>(
+      context: context,
+      builder: (context) => CupertinoAlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    // Accounts need Supabase; without it the app is teachings only.
+    final accounts = widget.authService.isAvailable;
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -84,7 +146,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 20),
-              const _Header(),
+              _Header(
+                onFriends: accounts ? _openFriends : null,
+                onAccount: accounts ? _showAccount : null,
+              ),
               Expanded(
                 child: Center(
                   child: SingleChildScrollView(
@@ -148,10 +213,25 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 }
 
 class _Header extends StatelessWidget {
-  const _Header();
+  const _Header({this.onFriends, this.onAccount});
+
+  final VoidCallback? onFriends;
+  final VoidCallback? onAccount;
 
   @override
   Widget build(BuildContext context) {
+    Widget button(IconData icon, String label, VoidCallback onPressed) =>
+        Semantics(
+          label: label,
+          button: true,
+          child: CupertinoButton(
+            padding: const EdgeInsets.all(8),
+            minimumSize: const Size.square(44),
+            onPressed: onPressed,
+            child: Icon(icon, color: WithinColors.sage, size: 26),
+          ),
+        );
+
     return Row(
       children: [
         // The logo's background is the same ink as the scaffold, so it blends in.
@@ -178,6 +258,11 @@ class _Header extends StatelessWidget {
             ),
           ],
         ),
+        const Spacer(),
+        if (onFriends != null)
+          button(CupertinoIcons.person_2, 'Friends', onFriends!),
+        if (onAccount != null)
+          button(CupertinoIcons.person_crop_circle, 'Account', onAccount!),
       ],
     );
   }

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:within/app/within_app.dart';
 import 'package:within/services/auth_service.dart';
+import 'package:within/services/friends_service.dart';
 import 'package:within/services/teaching_service.dart';
 import 'package:within/services/widget_service.dart';
 
@@ -29,6 +30,7 @@ void main() {
         teachingService: service,
         widgetService: widgets,
         authService: AuthService(null),
+        friendsService: FriendsService(null),
         clock: () => now,
       ),
     );
@@ -47,6 +49,7 @@ void main() {
         teachingService: service,
         widgetService: _FakeWidgetService(),
         authService: AuthService(null),
+        friendsService: FriendsService(null),
       ),
     );
 

@@ -6,8 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:within/app/within_app.dart';
 import 'package:within/screens/auth_screen.dart';
+import 'package:within/screens/friends_screen.dart';
 import 'package:within/screens/home_screen.dart';
 import 'package:within/services/auth_service.dart';
+import 'package:within/services/friends_service.dart';
 import 'package:within/services/teaching_service.dart';
 import 'package:within/services/widget_service.dart';
 
@@ -69,6 +71,12 @@ class _FakeAuthService extends AuthService {
   @override
   Future<void> sendPasswordReset(String email) async => resets.add(email);
 
+  @override
+  Future<void> signOut() async {
+    signedIn = false;
+    _changes.add(AuthState(AuthChangeEvent.signedOut, null));
+  }
+
   /// What the Apple sheet does: true signs in, false is the user closing it.
   bool appleResult = true;
   int appleAttempts = 0;
@@ -93,6 +101,7 @@ void main() {
         teachingService: teachings,
         widgetService: _FakeWidgetService(),
         authService: auth,
+        friendsService: FriendsService(null),
       ),
     );
     await tester.pumpAndSettle();
@@ -300,6 +309,44 @@ void main() {
       await tapAndSettle(tester, 'OK');
       expect(find.text('Welcome to Within'), findsOneWidget);
       expect(find.byType(HomeScreen), findsNothing);
+    });
+  });
+
+  group('sign out', () {
+    testWidgets('from the account button returns to log in', (tester) async {
+      await launch(tester, _FakeAuthService(signedIn: true));
+
+      await tester.tap(find.byIcon(CupertinoIcons.person_crop_circle));
+      await tester.pumpAndSettle();
+      await tapAndSettle(tester, 'Sign out');
+
+      expect(find.byType(AuthScreen), findsOneWidget);
+      expect(find.byType(HomeScreen), findsNothing);
+    });
+
+    testWidgets('closes screens opened over home', (tester) async {
+      final auth = _FakeAuthService(signedIn: true);
+      await launch(tester, auth);
+
+      await tester.tap(find.byIcon(CupertinoIcons.person_2));
+      await tester.pumpAndSettle();
+      expect(find.byType(FriendsScreen), findsOneWidget);
+
+      // As when a session expires while the app is open.
+      await auth.signOut();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(FriendsScreen), findsNothing);
+      expect(find.byType(AuthScreen), findsOneWidget);
+    });
+
+    testWidgets('without Supabase there are no account buttons', (
+      tester,
+    ) async {
+      await launch(tester, AuthService(null));
+
+      expect(find.byIcon(CupertinoIcons.person_2), findsNothing);
+      expect(find.byIcon(CupertinoIcons.person_crop_circle), findsNothing);
     });
   });
 }

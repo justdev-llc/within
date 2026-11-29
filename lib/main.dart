@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app/within_app.dart';
 import 'env/env.dart';
 import 'services/auth_service.dart';
+import 'services/friends_service.dart';
 import 'services/teaching_service.dart';
 import 'services/widget_service.dart';
 
@@ -37,6 +38,7 @@ Future<void> main() async {
       teachingService: teachingService,
       widgetService: widgetService,
       authService: AuthService(supabase),
+      friendsService: FriendsService(supabase),
     ),
   );
 }
