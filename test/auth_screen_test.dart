@@ -90,18 +90,42 @@ class _FakeAuthService extends AuthService {
   }
 }
 
+/// Just enough of FriendsService to accept invites from links.
+class _FakeFriendsService extends FriendsService {
+  _FakeFriendsService() : super(null);
+
+  final redeemed = <String>[];
+  FriendsFailure? failure;
+
+  @override
+  bool get isAvailable => true;
+
+  @override
+  Future<Friend> redeemInvite(String code) async {
+    redeemed.add(code);
+    if (failure != null) throw failure!;
+    return const Friend(id: 'b', displayName: 'Bob');
+  }
+}
+
 void main() {
   final teachings = TeachingService.fromJsonString(
     File('assets/teachings/buddhism.json').readAsStringSync(),
   );
 
-  Future<void> launch(WidgetTester tester, AuthService auth) async {
+  Future<void> launch(
+    WidgetTester tester,
+    AuthService auth, {
+    FriendsService? friends,
+    Stream<Uri> links = const Stream.empty(),
+  }) async {
     await tester.pumpWidget(
       WithinApp(
         teachingService: teachings,
         widgetService: _FakeWidgetService(),
         authService: auth,
-        friendsService: FriendsService(null),
+        friendsService: friends ?? FriendsService(null),
+        links: links,
       ),
     );
     await tester.pumpAndSettle();
@@ -347,6 +371,79 @@ void main() {
 
       expect(find.byIcon(CupertinoIcons.person_2), findsNothing);
       expect(find.byIcon(CupertinoIcons.person_crop_circle), findsNothing);
+    });
+  });
+
+  group('invite links', () {
+    testWidgets('wait until the user logs in', (tester) async {
+      final auth = _FakeAuthService();
+      final friends = _FakeFriendsService();
+      final links = StreamController<Uri>();
+      await launch(tester, auth, friends: friends, links: links.stream);
+
+      links.add(FriendsService.inviteLink('K7QXM2PA'));
+      await tester.pumpAndSettle();
+      expect(friends.redeemed, isEmpty);
+
+      await fillIn(tester, ['jeet@example.com', 'password']);
+      await tapAndSettle(tester, 'Log in');
+
+      expect(friends.redeemed.single, 'K7QXM2PA');
+      expect(find.text('You’re friends with Bob'), findsOneWidget);
+    });
+
+    testWidgets('add the friend when logged in', (tester) async {
+      final friends = _FakeFriendsService();
+      final links = StreamController<Uri>();
+      await launch(
+        tester,
+        _FakeAuthService(signedIn: true),
+        friends: friends,
+        links: links.stream,
+      );
+
+      links.add(Uri.parse('within://invite/k7qx-m2pa'));
+      await tester.pumpAndSettle();
+
+      expect(friends.redeemed.single, 'K7QXM2PA');
+      expect(find.text('You’re friends with Bob'), findsOneWidget);
+      await tapAndSettle(tester, 'OK');
+      expect(find.byType(HomeScreen), findsOneWidget);
+    });
+
+    testWidgets('explain an invite that didn’t work', (tester) async {
+      final friends = _FakeFriendsService()
+        ..failure = const FriendsFailure('That code didn’t work.');
+      final links = StreamController<Uri>();
+      await launch(
+        tester,
+        _FakeAuthService(signedIn: true),
+        friends: friends,
+        links: links.stream,
+      );
+
+      links.add(FriendsService.inviteLink('K7QXM2PA'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Couldn’t add friend'), findsOneWidget);
+      expect(find.text('That code didn’t work.'), findsOneWidget);
+    });
+
+    testWidgets('ignore other links', (tester) async {
+      final friends = _FakeFriendsService();
+      final links = StreamController<Uri>();
+      await launch(
+        tester,
+        _FakeAuthService(signedIn: true),
+        friends: friends,
+        links: links.stream,
+      );
+
+      links.add(Uri.parse('within://somewhere-else'));
+      await tester.pumpAndSettle();
+
+      expect(friends.redeemed, isEmpty);
+      expect(find.byType(CupertinoAlertDialog), findsNothing);
     });
   });
 }

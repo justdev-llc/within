@@ -125,14 +125,15 @@ void main() {
     expect(find.textContaining('No friends yet'), findsOneWidget);
   });
 
-  testWidgets('shares a readable invite code, reusing it', (tester) async {
+  testWidgets('shares an invite link and code, reusing them', (tester) async {
     final service = _FakeFriendsService();
     await open(tester, service);
 
-    await tapAndSettle(tester, 'Share my invite code');
-    await tapAndSettle(tester, 'Share my invite code');
+    await tapAndSettle(tester, 'Share my invite link');
+    await tapAndSettle(tester, 'Share my invite link');
 
     expect(shared, hasLength(2));
+    expect(shared.first, contains('within://invite/K7QXM2PA'));
     expect(shared.first, contains('K7QX-M2PA'));
     expect(service.invitesCreated, 1);
   });
@@ -219,6 +220,22 @@ void main() {
     test('formats codes in two halves', () {
       expect(FriendsService.formatCode('K7QXM2PA'), 'K7QX-M2PA');
       expect(FriendsService.formatCode('ABC'), 'ABC');
+    });
+
+    test('invite links round-trip', () {
+      final link = FriendsService.inviteLink('K7QXM2PA');
+      expect(link.toString(), 'within://invite/K7QXM2PA');
+      expect(FriendsService.codeFromLink(link), 'K7QXM2PA');
+    });
+
+    test('reads codes from links leniently, ignoring other links', () {
+      String? code(String link) => FriendsService.codeFromLink(Uri.parse(link));
+      expect(code('within://invite/k7qx-m2pa'), 'K7QXM2PA');
+      expect(code('within://invite/K7QXM2PA/'), 'K7QXM2PA');
+      expect(code('within://invite/'), isNull);
+      expect(code('within://invite/TOOSHORT1'), isNull);
+      expect(code('within://friends/K7QXM2PA'), isNull);
+      expect(code('https://example.com/invite/K7QXM2PA'), isNull);
     });
 
     test('maps database error codes to friendly text', () {

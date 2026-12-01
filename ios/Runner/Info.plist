@@ -26,6 +26,22 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<!-- Invite links: within://invite/CODE opens the app and adds the friend. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.justdev.within</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>within</string>
+			</array>
+		</dict>
+	</array>
+	<!-- app_links handles links; Flutter's own handling would also try to
+	     open them as routes. -->
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

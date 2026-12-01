@@ -106,6 +106,39 @@ class FriendsService {
   static String formatCode(String code) =>
       code.length == 8 ? '${code.substring(0, 4)}-${code.substring(4)}' : code;
 
+  /// within://invite/K7QXM2PA, which opens the app and adds me. The scheme is
+  /// registered in ios/Runner/Info.plist.
+  static Uri inviteLink(String code) =>
+      Uri(scheme: 'within', host: 'invite', path: '/$code');
+
+  /// The code in an invite link, or null for any other link.
+  static String? codeFromLink(Uri link) {
+    if (link.scheme != 'within' || link.host != 'invite') return null;
+    final segments = link.pathSegments.where((s) => s.isNotEmpty).toList();
+    if (segments.length != 1) return null;
+    // Codes are 8 letters and digits; tolerate dashes and lower case.
+    final code = segments.single.toUpperCase().replaceAll(
+      RegExp('[^A-Z0-9]'),
+      '',
+    );
+    return code.length == 8 ? code : null;
+  }
+
+  /// What the share sheet sends. The code is spelled out too, because some
+  /// apps (WhatsApp, often Messages) don't make within:// links tappable.
+  static String inviteMessage(String code) =>
+      'I’d love for us to be friends on Within 🪷\n'
+      '\n'
+      'It puts a daily teaching on your Home and Lock Screen, and friends can '
+      'send each other a few kind words that show up there instead.\n'
+      '\n'
+      'Tap to add me:\n'
+      '${inviteLink(code)}\n'
+      '\n'
+      'If the link doesn’t open, go to Friends in Within and enter my code: '
+      '${formatCode(code)}\n'
+      '(It works once, for 7 days.)';
+
   SupabaseClient get _db {
     final client = _client;
     if (client == null) {

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthState;
 
@@ -18,6 +19,7 @@ class WithinApp extends StatefulWidget {
     required this.widgetService,
     required this.authService,
     required this.friendsService,
+    this.links = const Stream.empty(),
     this.clock = DateTime.now,
   });
 
@@ -25,6 +27,9 @@ class WithinApp extends StatefulWidget {
   final WidgetService widgetService;
   final AuthService authService;
   final FriendsService friendsService;
+
+  /// Links that opened the app, including the one it launched with.
+  final Stream<Uri> links;
   final DateTime Function() clock;
 
   @override
@@ -41,22 +46,82 @@ class _WithinAppState extends State<WithinApp> {
       widget.authService.isAvailable && !widget.authService.isSignedIn;
 
   final _navigator = GlobalKey<NavigatorState>();
-  late final StreamSubscription<AuthState> _closeScreensOnSignOut;
+  late final StreamSubscription<AuthState> _authSubscription;
+  late final StreamSubscription<Uri> _linkSubscription;
+
+  /// From an invite link, waiting for the user to log in.
+  String? _pendingInvite;
 
   @override
   void initState() {
     super.initState();
-    // Signing out (or the session ending) swaps home for the log in screen,
-    // but screens pushed over home, like Friends, would stay on top of it.
-    _closeScreensOnSignOut = _authChanges.listen((_) {
-      if (_needsAuth) _navigator.currentState?.popUntil((r) => r.isFirst);
+    _authSubscription = _authChanges.listen((_) {
+      if (_needsAuth) {
+        // Signing out (or the session ending) swaps home for the log in
+        // screen, but screens pushed over home, like Friends, would stay on
+        // top of it.
+        _navigator.currentState?.popUntil((r) => r.isFirst);
+      } else {
+        _acceptPendingInvite();
+      }
     });
+    _linkSubscription = widget.links.listen(_openLink);
   }
 
   @override
   void dispose() {
-    _closeScreensOnSignOut.cancel();
+    _authSubscription.cancel();
+    _linkSubscription.cancel();
     super.dispose();
+  }
+
+  void _openLink(Uri link) {
+    final code = FriendsService.codeFromLink(link);
+    if (code == null) return;
+    _pendingInvite = code;
+    _acceptPendingInvite();
+  }
+
+  /// Accepts the invite now if someone's logged in; otherwise it waits for
+  /// the next sign in.
+  Future<void> _acceptPendingInvite() async {
+    final code = _pendingInvite;
+    if (code == null ||
+        !widget.friendsService.isAvailable ||
+        !widget.authService.isSignedIn) {
+      return;
+    }
+    _pendingInvite = null;
+
+    String title;
+    String message;
+    try {
+      final friend = await widget.friendsService.redeemInvite(code);
+      title = 'You’re friends with ${friend.name}';
+      message = 'You can now send each other a few words for your widgets.';
+    } on FriendsFailure catch (failure) {
+      title = 'Couldn’t add friend';
+      message = failure.message;
+    }
+
+    // A link that launched the app can land before the first frame.
+    await WidgetsBinding.instance.endOfFrame;
+    final context = _navigator.currentState?.overlay?.context;
+    if (context == null || !context.mounted) return;
+    await showCupertinoDialog<void>(
+      context: context,
+      builder: (context) => CupertinoAlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override

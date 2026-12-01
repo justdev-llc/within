@@ -81,12 +81,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
     // The spinner is for making the code; stop it before the sheet opens.
     if (!mounted) return;
     setState(() => _sharing = false);
-    await widget.share(
-      'Let’s be friends on Within, so we can send each other a few kind '
-      'words for our widgets. My invite code is '
-      '${FriendsService.formatCode(code)} (it works for 7 days).',
-      origin,
-    );
+    await widget.share(FriendsService.inviteMessage(code), origin);
   }
 
   Future<void> _addFriend() async {
@@ -272,13 +267,14 @@ class _FriendsScreenState extends State<FriendsScreen> {
     return _Section(
       header: 'Invite a friend',
       footer:
-          'Once they enter your code, you’re friends and can send each '
-          'other a few words for your widgets. Each code works once.',
+          'When they tap your link (or enter your code), you’re friends and '
+          'can send each other a few words for your widgets. Each invite '
+          'works once.',
       children: [
         Builder(
           builder: (context) => CupertinoListTile(
             leading: const Icon(CupertinoIcons.share, color: WithinColors.sage),
-            title: const Text('Share my invite code'),
+            title: const Text('Share my invite link'),
             trailing: _sharing ? const CupertinoActivityIndicator() : null,
             onTap: () {
               final box = context.findRenderObject() as RenderBox?;
@@ -347,7 +343,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
       );
     } else if (friends.isEmpty) {
       body = const _Message(
-        'No friends yet. Share your invite code to get started.',
+        'No friends yet. Share your invite link to get started.',
       );
     } else {
       return _Section(
