@@ -2,16 +2,22 @@ import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../app/theme.dart';
 import '../models/teaching.dart';
 import '../services/auth_service.dart';
 import '../services/friends_service.dart';
+import '../services/notes_service.dart';
 import '../services/teaching_service.dart';
 import '../services/widget_service.dart';
+import '../widgets/note_card.dart';
 import '../widgets/teaching_card.dart';
 import '../widgets/widget_instructions.dart';
 import 'friends_screen.dart';
+
+/// Free, worldwide directory of crisis lines, shown next to Report.
+final helplines = Uri.parse('https://findahelpline.com');
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -20,13 +26,19 @@ class HomeScreen extends StatefulWidget {
     required this.widgetService,
     required this.authService,
     required this.friendsService,
+    required this.notesService,
     this.clock = DateTime.now,
+    this.openLink = _openInBrowser,
   });
 
   final TeachingService teachingService;
   final WidgetService widgetService;
   final AuthService authService;
   final FriendsService friendsService;
+  final NotesService notesService;
+
+  /// Injectable for tests.
+  final Future<void> Function(Uri) openLink;
 
   /// Injectable for tests.
   final DateTime Function() clock;
@@ -35,10 +47,20 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
+Future<void> _openInBrowser(Uri link) async {
+  await launchUrl(link, mode: LaunchMode.externalApplication);
+}
+
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   late DateTime _today;
   late Teaching _teaching;
   Timer? _midnightTimer;
+
+  /// The note on my widget right now, from a friend.
+  Note? _note;
+
+  bool get _notesOn =>
+      widget.notesService.isAvailable && widget.authService.isSignedIn;
 
   @override
   void initState() {
@@ -46,6 +68,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _showToday();
     widget.widgetService.refresh();
+    _syncNote();
   }
 
   @override
@@ -62,6 +85,28 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       setState(_showToday);
       widget.widgetService.refresh();
+      _syncNote();
+    }
+  }
+
+  /// Loads the current note and hands it to the widget, first giving the
+  /// widget its own key so it can keep fetching notes while the app is
+  /// closed.
+  Future<void> _syncNote() async {
+    final userId = widget.authService.userId;
+    if (!_notesOn || userId == null) return;
+    final widgets = widget.widgetService;
+    try {
+      if (await widgets.widgetKeyFor(userId) == null) {
+        final key = await widget.notesService.createWidgetKey();
+        await widgets.connect(userId: userId, widgetKey: key);
+      }
+      final note = await widget.notesService.current();
+      if (!mounted) return;
+      setState(() => _note = note);
+      await widgets.showNote(note);
+    } on FriendsFailure {
+      // Offline or similar: keep what's showing; the widget fetches on its own.
     }
   }
 
@@ -79,12 +124,115 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     });
   }
 
-  void _openFriends() {
-    Navigator.of(context).push(
+  Future<void> _openFriends() async {
+    await Navigator.of(context).push(
       CupertinoPageRoute<void>(
-        builder: (_) => FriendsScreen(friendsService: widget.friendsService),
+        builder: (_) => FriendsScreen(
+          friendsService: widget.friendsService,
+          notesService: widget.notesService,
+          todaysTeaching: _teaching,
+        ),
       ),
     );
+    // Hiding or blocking a friend there can change which note shows.
+    _syncNote();
+  }
+
+  Future<void> _showNoteOptions(Note note) {
+    return showCupertinoModalPopup<void>(
+      context: context,
+      builder: (context) => CupertinoActionSheet(
+        title: Text('From ${note.from}'),
+        actions: [
+          CupertinoActionSheetAction(
+            onPressed: () {
+              Navigator.of(context).pop();
+              _hideNote(note);
+            },
+            child: const Text('Remove from my widget'),
+          ),
+          CupertinoActionSheetAction(
+            isDestructiveAction: true,
+            onPressed: () {
+              Navigator.of(context).pop();
+              _reportNote(note);
+            },
+            child: const Text('Report'),
+          ),
+          CupertinoActionSheetAction(
+            onPressed: () {
+              Navigator.of(context).pop();
+              widget.openLink(helplines);
+            },
+            child: const Text('Need to talk to someone?'),
+          ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _hideNote(Note note) async {
+    try {
+      await widget.notesService.hide(note);
+    } on FriendsFailure catch (failure) {
+      if (mounted) _alert('Couldn’t remove the note', failure.message);
+      return;
+    }
+    // Another friend's earlier note may take its place.
+    await _syncNote();
+  }
+
+  Future<void> _reportNote(Note note) async {
+    final choice = await showCupertinoDialog<String>(
+      context: context,
+      builder: (context) => CupertinoAlertDialog(
+        title: const Text('Report this note?'),
+        content: Text(
+          'We’ll review it within 24 hours and take action if it breaks our '
+          'rules. It’ll also come off your widget. ${note.from} won’t be told.',
+        ),
+        actions: [
+          CupertinoDialogAction(
+            isDestructiveAction: true,
+            onPressed: () => Navigator.of(context).pop('report'),
+            child: const Text('Report'),
+          ),
+          CupertinoDialogAction(
+            isDestructiveAction: true,
+            onPressed: () => Navigator.of(context).pop('block'),
+            child: Text('Report and block ${note.from}'),
+          ),
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+        ],
+      ),
+    );
+    if (choice == null) return;
+
+    try {
+      await widget.notesService.report(note);
+      await widget.notesService.hide(note);
+      if (choice == 'block') await widget.friendsService.block(note.senderId);
+    } on FriendsFailure catch (failure) {
+      if (mounted) _alert('Couldn’t send the report', failure.message);
+      return;
+    }
+    await _syncNote();
+    if (mounted) {
+      _alert(
+        'Thanks for telling us',
+        choice == 'block'
+            ? 'We’ll look into it. ${note.from} can’t send you anything now.'
+            : 'We’ll look into it within 24 hours.',
+      );
+    }
   }
 
   Future<void> _showAccount() {
@@ -99,6 +247,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             isDestructiveAction: true,
             onPressed: () async {
               Navigator.of(context).pop();
+              // Stop the widget showing this account's notes, and revoke its
+              // key while we're still signed in to do so.
+              final key = await widget.widgetService.disconnect();
+              if (key != null) {
+                try {
+                  await widget.notesService.deleteWidgetKey(key);
+                } on FriendsFailure {
+                  // Old keys are dropped anyway once newer ones are made.
+                }
+              }
               // The app swaps to the log in screen once this lands.
               try {
                 await auth.signOut();
@@ -157,6 +315,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (_note case final note?) ...[
+                          NoteCard(
+                            note: note,
+                            onOptions: () => _showNoteOptions(note),
+                          ),
+                          const SizedBox(height: 32),
+                        ],
                         Text(
                           _formatDate(_today),
                           style: TextStyle(

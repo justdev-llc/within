@@ -50,6 +50,8 @@ class AuthService {
   /// launches until [signOut].
   bool get isSignedIn => currentUser != null;
 
+  String? get userId => currentUser?.id;
+
   /// Null for an Apple account that hid its email.
   String? get email => currentUser?.email;
 

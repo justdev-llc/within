@@ -4,10 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:within/app/within_app.dart';
 import 'package:within/services/auth_service.dart';
 import 'package:within/services/friends_service.dart';
+import 'package:within/services/notes_service.dart';
 import 'package:within/services/teaching_service.dart';
 import 'package:within/services/widget_service.dart';
 
 class _FakeWidgetService extends WidgetService {
+  @override
+  Future<String?> disconnect() async => null;
+
   int refreshes = 0;
 
   @override
@@ -31,6 +35,7 @@ void main() {
         widgetService: widgets,
         authService: AuthService(null),
         friendsService: FriendsService(null),
+        notesService: NotesService(null),
         clock: () => now,
       ),
     );
@@ -50,6 +55,7 @@ void main() {
         widgetService: _FakeWidgetService(),
         authService: AuthService(null),
         friendsService: FriendsService(null),
+        notesService: NotesService(null),
       ),
     );
 

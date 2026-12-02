@@ -1,16 +1,36 @@
+import 'dart:convert';
+
 import 'package:home_widget/home_widget.dart';
+
+import 'notes_service.dart';
 
 /// Talks to the native home/lock screen widgets.
 ///
 /// The iOS widget computes each day's teaching itself from its own copy of the
-/// JSON, so the app never pushes content — it only nudges WidgetKit to rebuild
-/// the timeline (e.g. after an app update or a time zone change).
+/// JSON. Notes from friends it fetches itself too (see `NoteFetcher.swift`),
+/// using the connection details saved here, so they reach the widget without
+/// the app running. The app also hands over the note it last saw, which the
+/// widget shows if it can't reach Supabase.
 class WidgetService {
+  WidgetService({this.supabaseUrl = '', this.supabaseKey = ''});
+
+  /// What the widget uses to call `widget_note`. The publishable key is
+  /// already public (it ships in the app); the widget key is the secret.
+  final String supabaseUrl;
+  final String supabaseKey;
+
   /// Must match the App Group in both targets' `.entitlements` files.
   static const appGroupId = 'group.com.justdev.within';
 
   /// Must match `WithinWidget.kind` in `WithinWidget.swift`.
   static const iOSWidgetKind = 'WithinWidget';
+
+  // App Group keys; must match `NoteFetcher.swift`.
+  static const _urlKey = 'supabaseUrl';
+  static const _apiKey = 'supabaseKey';
+  static const _widgetKey = 'widgetKey';
+  static const _userKey = 'widgetUserId';
+  static const _noteKey = 'note';
 
   Future<void> initialize() async {
     try {
@@ -26,5 +46,62 @@ class WidgetService {
     } on Exception {
       // Best effort: WidgetKit will still roll over on its own timeline.
     }
+  }
+
+  /// The widget key saved for [userId], or null if the widget isn't set up
+  /// for them (never connected, or someone else was signed in).
+  Future<String?> widgetKeyFor(String userId) async {
+    try {
+      if (await HomeWidget.getWidgetData<String>(_userKey) != userId) {
+        return null;
+      }
+      return await HomeWidget.getWidgetData<String>(_widgetKey);
+    } on Exception {
+      return null;
+    }
+  }
+
+  /// Lets the widget fetch [userId]'s notes on its own.
+  Future<void> connect({
+    required String userId,
+    required String widgetKey,
+  }) async {
+    await _save({
+      _urlKey: supabaseUrl,
+      _apiKey: supabaseKey,
+      _widgetKey: widgetKey,
+      _userKey: userId,
+      _noteKey: null,
+    });
+  }
+
+  /// Stops the widget showing notes, returning the key it had so it can be
+  /// revoked too.
+  Future<String?> disconnect() async {
+    String? key;
+    try {
+      key = await HomeWidget.getWidgetData<String>(_widgetKey);
+    } on Exception {
+      // Nothing saved, or no plugin.
+    }
+    await _save({_widgetKey: null, _userKey: null, _noteKey: null});
+    return key;
+  }
+
+  /// Hands the widget the note the app just loaded, so it updates now rather
+  /// than at its next fetch.
+  Future<void> showNote(Note? note) =>
+      _save({_noteKey: note == null ? null : jsonEncode(note.toJson())});
+
+  Future<void> _save(Map<String, String?> values) async {
+    try {
+      for (final MapEntry(:key, :value) in values.entries) {
+        // Saving null removes the key.
+        await HomeWidget.saveWidgetData<String>(key, value);
+      }
+    } on Exception {
+      // Best effort, as above.
+    }
+    await refresh();
   }
 }

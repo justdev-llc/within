@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:within/screens/friends_screen.dart';
 import 'package:within/services/friends_service.dart';
+import 'package:within/services/notes_service.dart';
 
 /// Friends kept in memory, standing in for Supabase.
 class _FakeFriendsService extends FriendsService {
@@ -76,6 +77,7 @@ void main() {
       CupertinoApp(
         home: FriendsScreen(
           friendsService: service,
+          notesService: NotesService(null),
           share: (text, origin) async => shared.add(text),
         ),
       ),

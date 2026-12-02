@@ -8,6 +8,7 @@ import '../screens/auth_screen.dart';
 import '../screens/home_screen.dart';
 import '../services/auth_service.dart';
 import '../services/friends_service.dart';
+import '../services/notes_service.dart';
 import '../services/teaching_service.dart';
 import '../services/widget_service.dart';
 import 'theme.dart';
@@ -19,6 +20,7 @@ class WithinApp extends StatefulWidget {
     required this.widgetService,
     required this.authService,
     required this.friendsService,
+    required this.notesService,
     this.links = const Stream.empty(),
     this.clock = DateTime.now,
   });
@@ -27,6 +29,7 @@ class WithinApp extends StatefulWidget {
   final WidgetService widgetService;
   final AuthService authService;
   final FriendsService friendsService;
+  final NotesService notesService;
 
   /// Links that opened the app, including the one it launched with.
   final Stream<Uri> links;
@@ -61,6 +64,8 @@ class _WithinAppState extends State<WithinApp> {
         // screen, but screens pushed over home, like Friends, would stay on
         // top of it.
         _navigator.currentState?.popUntil((r) => r.isFirst);
+        // And the widget would keep showing the last account's notes.
+        widget.widgetService.disconnect();
       } else {
         _acceptPendingInvite();
       }
@@ -151,6 +156,7 @@ class _WithinAppState extends State<WithinApp> {
                   widgetService: widget.widgetService,
                   authService: widget.authService,
                   friendsService: widget.friendsService,
+                  notesService: widget.notesService,
                   clock: widget.clock,
                 ),
         ),

@@ -2,7 +2,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../app/theme.dart';
+import '../models/teaching.dart';
 import '../services/friends_service.dart';
+import '../services/notes_service.dart';
+import 'compose_note_sheet.dart';
 
 /// Opens the share sheet. [origin] anchors its popover on iPad.
 typedef ShareText = Future<void> Function(String text, Rect? origin);
@@ -10,16 +13,22 @@ typedef ShareText = Future<void> Function(String text, Rect? origin);
 Future<void> _shareWithSheet(String text, Rect? origin) => SharePlus.instance
     .share(ShareParams(text: text, sharePositionOrigin: origin));
 
-/// Invite friends, add one by code, and choose whose words may appear on
-/// my widget.
+/// Invite friends, add one by code, send them notes, and choose whose words
+/// may appear on my widget.
 class FriendsScreen extends StatefulWidget {
   const FriendsScreen({
     super.key,
     required this.friendsService,
+    required this.notesService,
+    this.todaysTeaching,
     this.share = _shareWithSheet,
   });
 
   final FriendsService friendsService;
+  final NotesService notesService;
+
+  /// Offered as a ready-made note.
+  final Teaching? todaysTeaching;
 
   /// Injectable for tests.
   final ShareText share;
@@ -128,12 +137,35 @@ class _FriendsScreenState extends State<FriendsScreen> {
     });
   }
 
+  Future<void> _sendNote(Friend friend) async {
+    final sent = await showComposeNote(
+      context,
+      friend: friend,
+      notesService: widget.notesService,
+      todaysTeaching: widget.todaysTeaching,
+    );
+    if (sent && mounted) {
+      await _alert(
+        'Sent to ${friend.name}',
+        'It’ll appear on their widget within the hour, and stay for 24 hours.',
+      );
+    }
+  }
+
   Future<void> _showOptions(Friend friend) {
     return showCupertinoModalPopup<void>(
       context: context,
       builder: (context) => CupertinoActionSheet(
         title: Text(friend.name),
         actions: [
+          CupertinoActionSheetAction(
+            isDefaultAction: true,
+            onPressed: () {
+              Navigator.of(context).pop();
+              _sendNote(friend);
+            },
+            child: const Text('Send a note'),
+          ),
           CupertinoActionSheetAction(
             onPressed: () {
               Navigator.of(context).pop();
@@ -349,8 +381,8 @@ class _FriendsScreenState extends State<FriendsScreen> {
       return _Section(
         header: 'Your friends',
         footer:
-            'Tap a friend to hide them from your widget, remove them or '
-            'block them.',
+            'Tap a friend to send them a note, hide them from your widget, '
+            'remove them or block them.',
         children: [
           for (final friend in friends)
             CupertinoListTile(

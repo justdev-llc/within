@@ -7,6 +7,7 @@ import 'app/within_app.dart';
 import 'env/env.dart';
 import 'services/auth_service.dart';
 import 'services/friends_service.dart';
+import 'services/notes_service.dart';
 import 'services/teaching_service.dart';
 import 'services/widget_service.dart';
 
@@ -31,7 +32,11 @@ Future<void> main() async {
   }
 
   final teachingService = await TeachingService.load();
-  final widgetService = WidgetService();
+  // The widget fetches friends' notes itself with these.
+  final widgetService = WidgetService(
+    supabaseUrl: Env.supabaseUrl,
+    supabaseKey: Env.supabaseKey,
+  );
   await widgetService.initialize();
 
   runApp(
@@ -40,6 +45,7 @@ Future<void> main() async {
       widgetService: widgetService,
       authService: AuthService(supabase),
       friendsService: FriendsService(supabase),
+      notesService: NotesService(supabase),
       links: AppLinks().uriLinkStream,
     ),
   );

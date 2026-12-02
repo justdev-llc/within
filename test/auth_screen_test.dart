@@ -10,10 +10,14 @@ import 'package:within/screens/friends_screen.dart';
 import 'package:within/screens/home_screen.dart';
 import 'package:within/services/auth_service.dart';
 import 'package:within/services/friends_service.dart';
+import 'package:within/services/notes_service.dart';
 import 'package:within/services/teaching_service.dart';
 import 'package:within/services/widget_service.dart';
 
 class _FakeWidgetService extends WidgetService {
+  @override
+  Future<String?> disconnect() async => null;
+
   @override
   Future<void> refresh() async {}
 }
@@ -125,6 +129,7 @@ void main() {
         widgetService: _FakeWidgetService(),
         authService: auth,
         friendsService: friends ?? FriendsService(null),
+        notesService: NotesService(null),
         links: links,
       ),
     );

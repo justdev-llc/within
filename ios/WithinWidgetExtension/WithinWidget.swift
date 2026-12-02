@@ -28,6 +28,12 @@ struct WithinWidgetEntryView: View {
 
     private var teaching: Teaching { entry.teaching }
 
+    // A friend's note takes the teaching's place, and its sender the
+    // reference's, until it expires.
+    private var text: String { entry.note?.body ?? teaching.text }
+    private var shortText: String { entry.note?.body ?? teaching.shortText }
+    private var caption: String { entry.note.map { "From \($0.from)" } ?? teaching.reference }
+
     var body: some View {
         switch family {
         case .accessoryRectangular: lockScreen
@@ -47,13 +53,13 @@ struct WithinWidgetEntryView: View {
             AccessoryWidgetBackground()
             ViewThatFits(in: .vertical) {
                 VStack(alignment: .leading, spacing: 1) {
-                    quote(teaching.shortText, size: 13)
-                    Text(teaching.reference)
+                    quote(shortText, size: 13)
+                    Text(caption)
                         .font(.system(size: 10, weight: .medium))
                         .foregroundStyle(.secondary)
                         .widgetAccentable()
                 }
-                quote(teaching.shortText, size: 13)
+                quote(shortText, size: 13)
                     .minimumScaleFactor(0.75)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -70,7 +76,7 @@ struct WithinWidgetEntryView: View {
                 .foregroundStyle(Color.withinSage)
                 .widgetAccentable()
             Spacer(minLength: 8)
-            quote(teaching.shortText, size: 15)
+            quote(shortText, size: 15)
                 .foregroundStyle(Color.withinPaper)
                 .minimumScaleFactor(0.75)
             Spacer(minLength: 8)
@@ -92,8 +98,8 @@ struct WithinWidgetEntryView: View {
             Spacer(minLength: 8)
             // Prefer the full passage; fall back to the short form if it won't fit.
             ViewThatFits(in: .vertical) {
-                quote(teaching.text, size: 15)
-                quote(teaching.shortText, size: 16)
+                quote(text, size: 15)
+                quote(shortText, size: 16)
             }
             .foregroundStyle(Color.withinPaper)
             Spacer(minLength: 8)
@@ -103,7 +109,7 @@ struct WithinWidgetEntryView: View {
     }
 
     private var reference: some View {
-        Text(teaching.reference)
+        Text(caption)
             .font(.system(size: 11, weight: .medium))
             .foregroundStyle(Color.withinSage)
             .lineLimit(1)
@@ -149,6 +155,29 @@ private struct BackgroundView: View {
 }
 
 private let previewEntry = TeachingEntry(date: .now, teaching: TeachingTimelineProvider.fallback)
+
+private let previewNoteEntry = TeachingEntry(
+    date: .now,
+    teaching: TeachingTimelineProvider.fallback,
+    note: FriendNote(
+        id: "preview",
+        senderName: "Alice",
+        body: "Thinking of you today. You've got this, one breath at a time.",
+        expiresAt: .distantFuture
+    )
+)
+
+#Preview("Lock screen, note", as: .accessoryRectangular) {
+    WithinWidget()
+} timeline: {
+    previewNoteEntry
+}
+
+#Preview("Small, note", as: .systemSmall) {
+    WithinWidget()
+} timeline: {
+    previewNoteEntry
+}
 
 #Preview("Lock screen", as: .accessoryRectangular) {
     WithinWidget()

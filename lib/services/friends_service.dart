@@ -173,7 +173,6 @@ class FriendsService {
   static void _log(String message) => debugPrint('[Friends] $message');
 
   /// The database functions raise these codes as the error message.
-  @visibleForTesting
   static String messageFor(PostgrestException error) => switch (error.message) {
     'invite_invalid' =>
       'That code didn’t work. It may have expired or been used already — '
