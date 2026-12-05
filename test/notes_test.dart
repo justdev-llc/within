@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:within/app/links.dart';
 import 'package:within/screens/compose_note_sheet.dart';
 import 'package:within/screens/friends_screen.dart';
 import 'package:within/screens/home_screen.dart';
@@ -29,6 +30,15 @@ class _FakeAuthService extends AuthService {
 
   @override
   Future<void> signOut() async => signedOut = true;
+
+  bool deleted = false;
+  AuthFailure? deleteFailure;
+
+  @override
+  Future<void> deleteAccount() async {
+    if (deleteFailure != null) throw deleteFailure!;
+    deleted = true;
+  }
 }
 
 class _FakeNotesService extends NotesService {
@@ -260,7 +270,7 @@ void main() {
       await openNoteOptions(tester);
       await tapAndSettle(tester, 'Need to talk to someone?');
 
-      expect(opened.single, helplines);
+      expect(opened.single, WithinLinks.helplines);
     });
 
     testWidgets('signing out disconnects the widget and revokes its key', (
@@ -275,6 +285,58 @@ void main() {
       expect(widgets.key, isNull);
       expect(notes.deletedKeys.single, 'key-1');
       expect(auth.signedOut, isTrue);
+    });
+  });
+
+  group('account', () {
+    Future<void> openAccount(WidgetTester tester) async {
+      await tester.tap(find.byIcon(CupertinoIcons.person_crop_circle));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('links to the terms and privacy policy', (tester) async {
+      await openHome(tester);
+
+      await openAccount(tester);
+      await tapAndSettle(tester, 'Terms of Use');
+      await openAccount(tester);
+      await tapAndSettle(tester, 'Privacy Policy');
+
+      expect(opened, [WithinLinks.terms, WithinLinks.privacy]);
+    });
+
+    testWidgets('deletes the account after confirming', (tester) async {
+      await openHome(tester, note: _bobsNote);
+
+      await openAccount(tester);
+      await tapAndSettle(tester, 'Delete account');
+      expect(find.text('Delete your account?'), findsOneWidget);
+      await tapAndSettle(tester, 'Delete');
+
+      expect(auth.deleted, isTrue);
+      expect(widgets.key, isNull);
+    });
+
+    testWidgets('deleting can be cancelled', (tester) async {
+      await openHome(tester);
+
+      await openAccount(tester);
+      await tapAndSettle(tester, 'Delete account');
+      await tapAndSettle(tester, 'Cancel');
+
+      expect(auth.deleted, isFalse);
+      expect(widgets.key, 'key-1');
+    });
+
+    testWidgets('explains a failed deletion', (tester) async {
+      await openHome(tester);
+      auth.deleteFailure = const AuthFailure('Something went wrong.');
+
+      await openAccount(tester);
+      await tapAndSettle(tester, 'Delete account');
+      await tapAndSettle(tester, 'Delete');
+
+      expect(find.text('Couldn’t delete your account'), findsOneWidget);
     });
   });
 

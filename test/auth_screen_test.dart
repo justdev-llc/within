@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:within/app/links.dart';
 import 'package:within/app/within_app.dart';
 import 'package:within/screens/auth_screen.dart';
 import 'package:within/screens/friends_screen.dart';
@@ -158,6 +159,24 @@ void main() {
       expect(find.text('Welcome to Within'), findsOneWidget);
       expect(find.text('Not now'), findsNothing);
       expect(find.byType(HomeScreen), findsNothing);
+    });
+
+    testWidgets('links to the terms and privacy policy', (tester) async {
+      final opened = <Uri>[];
+      await tester.pumpWidget(
+        CupertinoApp(
+          home: AuthScreen(
+            authService: _FakeAuthService(),
+            openLink: (link) async => opened.add(link),
+          ),
+        ),
+      );
+
+      expect(find.textContaining('By continuing, you agree'), findsOneWidget);
+      await tapAndSettle(tester, 'Terms of Use');
+      await tapAndSettle(tester, 'Privacy Policy');
+
+      expect(opened, [WithinLinks.terms, WithinLinks.privacy]);
     });
 
     testWidgets('a saved session goes straight home', (tester) async {

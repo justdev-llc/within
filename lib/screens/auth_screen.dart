@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
+import '../app/links.dart';
 import '../app/theme.dart';
 import '../services/auth_service.dart';
 
@@ -14,10 +15,14 @@ class AuthScreen extends StatefulWidget {
     super.key,
     required this.authService,
     this.initialMode = AuthMode.logIn,
+    this.openLink = openInBrowser,
   });
 
   final AuthService authService;
   final AuthMode initialMode;
+
+  /// Injectable for tests.
+  final OpenLink openLink;
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
@@ -244,6 +249,14 @@ class _AuthScreenState extends State<AuthScreen> {
                 ),
               ),
             ),
+            const SizedBox(height: 20),
+            // Covers both ways in, as Continue with Apple can create an
+            // account too. App Store guideline 1.2 needs users to accept
+            // terms before they can send anything.
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: _Legal(openLink: widget.openLink),
+            ),
           ],
         ),
       ),
@@ -355,6 +368,43 @@ class _Intro extends StatelessWidget {
             color: WithinColors.paper.withValues(alpha: 0.6),
           ),
         ),
+      ],
+    );
+  }
+}
+
+class _Legal extends StatelessWidget {
+  const _Legal({required this.openLink});
+
+  final OpenLink openLink;
+
+  @override
+  Widget build(BuildContext context) {
+    final quiet = TextStyle(
+      fontSize: 12,
+      height: 1.4,
+      color: WithinColors.paper.withValues(alpha: 0.45),
+    );
+    Widget link(String label, Uri uri) => GestureDetector(
+      onTap: () => openLink(uri),
+      child: Text(
+        label,
+        style: quiet.copyWith(
+          color: WithinColors.sage,
+          decoration: TextDecoration.underline,
+          decorationColor: WithinColors.sage,
+        ),
+      ),
+    );
+
+    return Wrap(
+      alignment: WrapAlignment.center,
+      children: [
+        Text('By continuing, you agree to our ', style: quiet),
+        link('Terms of Use', WithinLinks.terms),
+        Text(' and ', style: quiet),
+        link('Privacy Policy', WithinLinks.privacy),
+        Text('.', style: quiet),
       ],
     );
   }

@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
+import '../app/links.dart';
 import '../app/theme.dart';
 import '../models/teaching.dart';
 import '../services/auth_service.dart';
@@ -16,9 +16,6 @@ import '../widgets/teaching_card.dart';
 import '../widgets/widget_instructions.dart';
 import 'friends_screen.dart';
 
-/// Free, worldwide directory of crisis lines, shown next to Report.
-final helplines = Uri.parse('https://findahelpline.com');
-
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -28,7 +25,7 @@ class HomeScreen extends StatefulWidget {
     required this.friendsService,
     required this.notesService,
     this.clock = DateTime.now,
-    this.openLink = _openInBrowser,
+    this.openLink = openInBrowser,
   });
 
   final TeachingService teachingService;
@@ -38,17 +35,13 @@ class HomeScreen extends StatefulWidget {
   final NotesService notesService;
 
   /// Injectable for tests.
-  final Future<void> Function(Uri) openLink;
+  final OpenLink openLink;
 
   /// Injectable for tests.
   final DateTime Function() clock;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
-}
-
-Future<void> _openInBrowser(Uri link) async {
-  await launchUrl(link, mode: LaunchMode.externalApplication);
 }
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
@@ -162,7 +155,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           CupertinoActionSheetAction(
             onPressed: () {
               Navigator.of(context).pop();
-              widget.openLink(helplines);
+              widget.openLink(WithinLinks.helplines);
             },
             child: const Text('Need to talk to someone?'),
           ),
@@ -244,27 +237,34 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         message: auth.email == null ? null : Text(auth.email!),
         actions: [
           CupertinoActionSheetAction(
-            isDestructiveAction: true,
-            onPressed: () async {
+            onPressed: () {
               Navigator.of(context).pop();
-              // Stop the widget showing this account's notes, and revoke its
-              // key while we're still signed in to do so.
-              final key = await widget.widgetService.disconnect();
-              if (key != null) {
-                try {
-                  await widget.notesService.deleteWidgetKey(key);
-                } on FriendsFailure {
-                  // Old keys are dropped anyway once newer ones are made.
-                }
-              }
-              // The app swaps to the log in screen once this lands.
-              try {
-                await auth.signOut();
-              } on AuthFailure catch (failure) {
-                if (mounted) _alert('Couldn’t sign out', failure.message);
-              }
+              widget.openLink(WithinLinks.terms);
+            },
+            child: const Text('Terms of Use'),
+          ),
+          CupertinoActionSheetAction(
+            onPressed: () {
+              Navigator.of(context).pop();
+              widget.openLink(WithinLinks.privacy);
+            },
+            child: const Text('Privacy Policy'),
+          ),
+          CupertinoActionSheetAction(
+            isDestructiveAction: true,
+            onPressed: () {
+              Navigator.of(context).pop();
+              _signOut();
             },
             child: const Text('Sign out'),
+          ),
+          CupertinoActionSheetAction(
+            isDestructiveAction: true,
+            onPressed: () {
+              Navigator.of(context).pop();
+              _deleteAccount();
+            },
+            child: const Text('Delete account'),
           ),
         ],
         cancelButton: CupertinoActionSheetAction(
@@ -273,6 +273,63 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         ),
       ),
     );
+  }
+
+  /// Stops the widget showing this account's notes, and revokes its key while
+  /// we're still signed in to do so.
+  Future<void> _disconnectWidget() async {
+    final key = await widget.widgetService.disconnect();
+    if (key == null) return;
+    try {
+      await widget.notesService.deleteWidgetKey(key);
+    } on FriendsFailure {
+      // Old keys are dropped anyway once newer ones are made.
+    }
+  }
+
+  Future<void> _signOut() async {
+    await _disconnectWidget();
+    // The app swaps to the log in screen once this lands.
+    try {
+      await widget.authService.signOut();
+    } on AuthFailure catch (failure) {
+      if (mounted) _alert('Couldn’t sign out', failure.message);
+    }
+  }
+
+  Future<void> _deleteAccount() async {
+    final confirmed = await showCupertinoDialog<bool>(
+      context: context,
+      builder: (context) => CupertinoAlertDialog(
+        title: const Text('Delete your account?'),
+        content: const Text(
+          'This permanently deletes your account, your friends list and every '
+          'note you’ve sent or received. It can’t be undone.',
+        ),
+        actions: [
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          CupertinoDialogAction(
+            isDestructiveAction: true,
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    // Deleting the account revokes the widget's key too.
+    await widget.widgetService.disconnect();
+    // Like signing out, the app swaps to the log in screen once this lands.
+    try {
+      await widget.authService.deleteAccount();
+    } on AuthFailure catch (failure) {
+      if (mounted) _alert('Couldn’t delete your account', failure.message);
+    }
   }
 
   void _alert(String title, String message) {

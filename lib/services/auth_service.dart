@@ -165,6 +165,18 @@ class AuthService {
 
   Future<void> signOut() => _run('sign out', () => _auth.signOut());
 
+  /// Permanently deletes the account and everything in it (see
+  /// `delete_account` in supabase/migrations/), then signs out here.
+  Future<void> deleteAccount() async {
+    final client = _client;
+    if (client == null) {
+      throw const AuthFailure('Accounts aren’t available right now.');
+    }
+    await _run('delete account', () => client.rpc('delete_account'));
+    // The server session went with the account; this clears the saved one.
+    await signOut();
+  }
+
   GoTrueClient get _auth {
     final client = _client;
     if (client == null) {
