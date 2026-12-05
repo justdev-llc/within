@@ -12,10 +12,10 @@ abstract final class WithinLinks {
   static final helplines = Uri.parse('https://findahelpline.com');
 }
 
-/// Opens [link] in the browser. Screens take this as a parameter so tests
-/// can swap it out.
+/// Opens [link] in a browser sheet inside the app. Screens take this as a
+/// parameter so tests can swap it out.
 typedef OpenLink = Future<void> Function(Uri link);
 
 Future<void> openInBrowser(Uri link) async {
-  await launchUrl(link, mode: LaunchMode.externalApplication);
+  await launchUrl(link, mode: LaunchMode.inAppBrowserView);
 }
