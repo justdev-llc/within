@@ -8,6 +8,7 @@ import 'env/env.dart';
 import 'models/my_quote.dart';
 import 'models/tradition.dart';
 import 'services/auth_service.dart';
+import 'services/feedback_service.dart';
 import 'services/friends_service.dart';
 import 'services/notes_service.dart';
 import 'services/push_service.dart';
@@ -72,6 +73,7 @@ Future<void> main() async {
       friendsService: FriendsService(supabase),
       notesService: NotesService(supabase),
       pushService: PushService(),
+      feedbackService: FeedbackService(supabase),
       links: AppLinks().uriLinkStream,
     ),
   );

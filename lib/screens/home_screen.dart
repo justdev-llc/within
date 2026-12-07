@@ -9,6 +9,7 @@ import '../models/my_quote.dart';
 import '../models/teaching.dart';
 import '../models/tradition.dart';
 import '../services/auth_service.dart';
+import '../services/feedback_service.dart';
 import '../services/friends_service.dart';
 import '../services/notes_service.dart';
 import '../services/push_service.dart';
@@ -17,6 +18,7 @@ import '../services/widget_service.dart';
 import '../widgets/note_card.dart';
 import '../widgets/teaching_card.dart';
 import '../widgets/widget_instructions.dart';
+import 'feedback_screen.dart';
 import 'friends_screen.dart';
 import 'my_quotes_screen.dart';
 import 'tradition_screen.dart';
@@ -34,6 +36,7 @@ class HomeScreen extends StatefulWidget {
     this.quotes = const MyQuotes(),
     this.onSaveQuotes,
     this.pushService,
+    this.feedbackService,
     this.clock = DateTime.now,
     this.openLink = openInBrowser,
   });
@@ -52,6 +55,9 @@ class HomeScreen extends StatefulWidget {
   /// Notifies about new notes as they're sent; null leaves the widget to
   /// check every 15 minutes.
   final PushService? pushService;
+
+  /// Where "Send feedback" goes; null hides it.
+  final FeedbackService? feedbackService;
   final WidgetService widgetService;
   final AuthService authService;
   final FriendsService friendsService;
@@ -236,6 +242,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         builder: (routeContext) => TraditionScreen(
           current: widget.traditions,
           canCancel: true,
+          feedbackService: widget.feedbackService,
           onChosen: (traditions) async {
             await onChangeTraditions(traditions);
             if (routeContext.mounted) Navigator.of(routeContext).pop();
@@ -258,6 +265,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ? null
               : () => onChangeTraditions([...traditions, Tradition.mine]),
         ),
+      ),
+    );
+  }
+
+  Future<void> _openFeedback(FeedbackService feedback) {
+    return Navigator.of(context).push(
+      CupertinoPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => FeedbackScreen(feedbackService: feedback),
       ),
     );
   }
@@ -384,6 +400,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 _openQuotes(onSave);
               },
               child: const Text('My quotes'),
+            ),
+          if (widget.feedbackService case final feedback?
+              when feedback.isAvailable)
+            CupertinoActionSheetAction(
+              onPressed: () {
+                Navigator.of(context).pop();
+                _openFeedback(feedback);
+              },
+              child: const Text('Send feedback'),
             ),
           CupertinoActionSheetAction(
             onPressed: () {

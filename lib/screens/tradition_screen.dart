@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
 import '../models/tradition.dart';
+import '../services/feedback_service.dart';
+import 'feedback_screen.dart';
 import '../widgets/form_page.dart';
 
 /// Picks whose teachings Within shows: one tradition, several, or all of
@@ -15,7 +17,11 @@ class TraditionScreen extends StatefulWidget {
     this.current,
     this.canCancel = false,
     this.quoteCount = 0,
+    this.feedbackService,
   });
+
+  /// Offers a way to ask for a tradition that isn't here; null hides it.
+  final FeedbackService? feedbackService;
 
   /// How many quotes of their own they've added, to show by "My quotes".
   final int quoteCount;
@@ -156,6 +162,30 @@ class _TraditionScreenState extends State<TraditionScreen> {
                     selected: _chosen.contains(Tradition.mine),
                     onTap: () => _toggle(Tradition.mine),
                   ),
+                  if (widget.feedbackService case final feedback?
+                      when feedback.isAvailable) ...[
+                    const SizedBox(height: 16),
+                    Center(
+                      child: CupertinoButton(
+                        onPressed: () => Navigator.of(context).push(
+                          CupertinoPageRoute<void>(
+                            fullscreenDialog: true,
+                            builder: (_) => FeedbackScreen(
+                              feedbackService: feedback,
+                              kind: FeedbackKind.tradition,
+                            ),
+                          ),
+                        ),
+                        child: const Text(
+                          'Don’t see yours? Ask us to add it',
+                          style: TextStyle(
+                            fontSize: 15,
+                            color: WithinColors.sage,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

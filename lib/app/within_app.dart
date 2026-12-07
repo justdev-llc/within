@@ -11,6 +11,7 @@ import '../screens/home_screen.dart';
 import '../screens/name_screen.dart';
 import '../screens/tradition_screen.dart';
 import '../services/auth_service.dart';
+import '../services/feedback_service.dart';
 import '../services/friends_service.dart';
 import '../services/notes_service.dart';
 import '../services/push_service.dart';
@@ -30,6 +31,7 @@ class WithinApp extends StatefulWidget {
     this.quotes = const MyQuotes(),
     this.loadTeachings = _loadTeachings,
     this.pushService,
+    this.feedbackService,
     this.links = const Stream.empty(),
     this.clock = DateTime.now,
   });
@@ -46,6 +48,7 @@ class WithinApp extends StatefulWidget {
   final MyQuotes quotes;
 
   final PushService? pushService;
+  final FeedbackService? feedbackService;
 
   /// Loads the teachings again when someone switches traditions or changes
   /// their quotes.
@@ -292,6 +295,7 @@ class _WithinAppState extends State<WithinApp> {
               key: const ValueKey('tradition'),
               onChosen: _chooseTraditions,
               quoteCount: _quotes.quotes.length,
+              feedbackService: widget.feedbackService,
             ),
             final List<Tradition> traditions => HomeScreen(
               key: const ValueKey('home'),
@@ -301,6 +305,7 @@ class _WithinAppState extends State<WithinApp> {
               quotes: _quotes,
               onSaveQuotes: _saveQuotes,
               pushService: widget.pushService,
+              feedbackService: widget.feedbackService,
               widgetService: widget.widgetService,
               authService: widget.authService,
               friendsService: widget.friendsService,
