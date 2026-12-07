@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:home_widget/home_widget.dart';
 
+import '../models/tradition.dart';
 import 'notes_service.dart';
 
 /// Talks to the native home/lock screen widgets.
@@ -32,6 +33,9 @@ class WidgetService {
   static const _userKey = 'widgetUserId';
   static const _noteKey = 'note';
 
+  /// Must match `TeachingTimelineProvider.swift`.
+  static const _traditionKey = 'tradition';
+
   Future<void> initialize() async {
     try {
       await HomeWidget.setAppGroupId(appGroupId);
@@ -47,6 +51,22 @@ class WidgetService {
       // Best effort: WidgetKit will still roll over on its own timeline.
     }
   }
+
+  /// The tradition chosen on this phone, or null if none has been yet. It's
+  /// kept with the widget's data so the app and widget always agree.
+  Future<Tradition?> tradition() async {
+    try {
+      return Tradition.fromId(
+        await HomeWidget.getWidgetData<String>(_traditionKey),
+      );
+    } on Exception {
+      return null;
+    }
+  }
+
+  /// Switches the app and widget to [tradition]'s teachings.
+  Future<void> setTradition(Tradition tradition) =>
+      _save({_traditionKey: tradition.id});
 
   /// The widget key saved for [userId], or null if the widget isn't set up
   /// for them (never connected, or someone else was signed in).

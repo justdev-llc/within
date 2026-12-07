@@ -31,9 +31,19 @@ struct TeachingTimelineProvider: TimelineProvider {
         attribution: nil
     )
 
-    private let store = TeachingStore.load()
+    /// The tradition chosen in the app (saved by `WidgetService.setTradition`),
+    /// read on every reload so a switch shows up straight away.
+    private var store: TeachingStore? {
+        let tradition = UserDefaults(suiteName: NoteFetcher.appGroup)?
+            .string(forKey: "tradition") ?? "buddhism"
+        return TeachingStore.load(tradition: tradition) ?? TeachingStore.load()
+    }
 
     private func teaching(for date: Date) -> Teaching {
+        teaching(for: date, from: store)
+    }
+
+    private func teaching(for date: Date, from store: TeachingStore?) -> Teaching {
         store?.teaching(for: date) ?? Self.fallback
     }
 
@@ -47,13 +57,14 @@ struct TeachingTimelineProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<TeachingEntry>) -> Void) {
+        let store = store
         Task {
             let note = await NoteFetcher.current()
             completion(Self.timeline(
                 from: .now,
                 note: note,
                 checkForNotes: NoteFetcher.isConnected,
-                teaching: teaching(for:)
+                teaching: { teaching(for: $0, from: store) }
             ))
         }
     }

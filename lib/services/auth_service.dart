@@ -42,6 +42,9 @@ class AuthService {
 
   final SupabaseClient? _client;
 
+  /// For new passwords, on sign up and reset.
+  static const minPasswordLength = 8;
+
   bool get isAvailable => _client != null;
 
   User? get currentUser => _client?.auth.currentUser;
@@ -134,26 +137,32 @@ class AuthService {
     if (idToken == null) {
       throw const AuthFailure('Couldn’t sign in with Apple. Please try again.');
     }
-    await _run(
-      'Apple: Supabase sign in',
-      () => auth.signInWithIdToken(
-        provider: OAuthProvider.apple,
-        idToken: idToken,
-        nonce: rawNonce,
-      ),
-    );
-
     // Apple shares the name only on the very first sign-in, and it isn't in
     // the token, so save it ourselves while we have it.
     final name = [
       credential.givenName,
       credential.familyName,
     ].whereType<String>().join(' ').trim();
-    if (name.isNotEmpty && displayName == null) {
+    // Signing in lands a moment before the name is saved; don't ask for one
+    // in between.
+    _savingAppleName = name.isNotEmpty;
+    try {
       await _run(
-        'Apple: save name',
-        () => auth.updateUser(UserAttributes(data: {'display_name': name})),
+        'Apple: Supabase sign in',
+        () => auth.signInWithIdToken(
+          provider: OAuthProvider.apple,
+          idToken: idToken,
+          nonce: rawNonce,
+        ),
       );
+      if (name.isNotEmpty && (displayName ?? '').trim().isEmpty) {
+        await _run(
+          'Apple: save name',
+          () => auth.updateUser(UserAttributes(data: {'display_name': name})),
+        );
+      }
+    } finally {
+      _savingAppleName = false;
     }
     return true;
   }
@@ -162,6 +171,38 @@ class AuthService {
     'password reset ${_mask(email)}',
     () => _auth.resetPasswordForEmail(email.trim()),
   );
+
+  /// Checks the code from the reset email. On success the user is signed in,
+  /// so [setPassword] can change their password.
+  Future<void> verifyResetCode({required String email, required String code}) =>
+      _run(
+        'reset: check code ${_mask(email)}',
+        () => _auth.verifyOTP(
+          email: email.trim(),
+          token: code.trim(),
+          type: OtpType.recovery,
+        ),
+      );
+
+  Future<void> setPassword(String password) => _run(
+    'set password',
+    () => _auth.updateUser(UserAttributes(password: password)),
+  );
+
+  /// Sets the name friends see (a database trigger copies it to `profiles`).
+  Future<void> setDisplayName(String name) => _run(
+    'set name',
+    () => _auth.updateUser(UserAttributes(data: {'display_name': name.trim()})),
+  );
+
+  /// Whether the signed-in user still needs a name, as when Apple didn't share
+  /// one.
+  bool get needsName =>
+      isSignedIn &&
+      !_savingAppleName &&
+      (displayName == null || displayName!.trim().isEmpty);
+
+  bool _savingAppleName = false;
 
   Future<void> signOut() => _run('sign out', () => _auth.signOut());
 
@@ -252,6 +293,10 @@ class AuthService {
       'over_email_send_rate_limit' || 'over_request_rate_limit' =>
         'Too many attempts. Please wait a moment and try again.',
       'signup_disabled' => 'New sign-ups are paused right now.',
+      'otp_expired' =>
+        'That code is wrong or has expired. Check the latest email, or send '
+            'a new code.',
+      'same_password' => 'Choose a password different from your old one.',
       _ => 'Something went wrong. Please try again.',
     };
   }

@@ -6,15 +6,18 @@ import 'package:flutter/material.dart';
 import '../app/links.dart';
 import '../app/theme.dart';
 import '../models/teaching.dart';
+import '../models/tradition.dart';
 import '../services/auth_service.dart';
 import '../services/friends_service.dart';
 import '../services/notes_service.dart';
+import '../services/push_service.dart';
 import '../services/teaching_service.dart';
 import '../services/widget_service.dart';
 import '../widgets/note_card.dart';
 import '../widgets/teaching_card.dart';
 import '../widgets/widget_instructions.dart';
 import 'friends_screen.dart';
+import 'tradition_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -24,11 +27,23 @@ class HomeScreen extends StatefulWidget {
     required this.authService,
     required this.friendsService,
     required this.notesService,
+    this.tradition = Tradition.buddhism,
+    this.onChangeTradition,
+    this.pushService,
     this.clock = DateTime.now,
     this.openLink = openInBrowser,
   });
 
+  /// [tradition]'s teachings.
   final TeachingService teachingService;
+  final Tradition tradition;
+
+  /// Switches to another tradition's teachings.
+  final Future<void> Function(Tradition tradition)? onChangeTradition;
+
+  /// Notifies about new notes as they're sent; null leaves the widget to
+  /// check every 15 minutes.
+  final PushService? pushService;
   final WidgetService widgetService;
   final AuthService authService;
   final FriendsService friendsService;
@@ -52,6 +67,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// The note on my widget right now, from a friend.
   Note? _note;
 
+  StreamSubscription<PushToken>? _pushTokens;
+  StreamSubscription<void>? _pushNotes;
+
   bool get _notesOn =>
       widget.notesService.isAvailable && widget.authService.isSignedIn;
 
@@ -62,12 +80,22 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _showToday();
     widget.widgetService.refresh();
     _syncNote();
+    _setUpPush();
+  }
+
+  @override
+  void didUpdateWidget(HomeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Switched tradition: show its teaching for today.
+    if (widget.teachingService != oldWidget.teachingService) _showToday();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _midnightTimer?.cancel();
+    _pushTokens?.cancel();
+    _pushNotes?.cancel();
     super.dispose();
   }
 
@@ -103,6 +131,28 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
+  /// Asks to notify about new notes (iOS only asks the first time), and keeps
+  /// this phone's address up to date on the server.
+  Future<void> _setUpPush() async {
+    final push = widget.pushService;
+    if (push == null || !_notesOn) return;
+    _pushNotes = push.notes.listen((_) => _syncNote());
+    _pushTokens = push.tokens.listen(_savePushToken);
+    if (push.token case final token?) await _savePushToken(token);
+    await push.register();
+  }
+
+  Future<void> _savePushToken(PushToken token) async {
+    try {
+      await widget.notesService.registerPushToken(
+        token.token,
+        sandbox: token.sandbox,
+      );
+    } on FriendsFailure {
+      // Tried again next launch; notes still reach the widget meanwhile.
+    }
+  }
+
   void _showToday() {
     final now = widget.clock();
     _today = now;
@@ -129,6 +179,24 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
     // Hiding or blocking a friend there can change which note shows.
     _syncNote();
+  }
+
+  Future<void> _changeTradition(
+    Future<void> Function(Tradition) onChangeTradition,
+  ) {
+    return Navigator.of(context).push(
+      CupertinoPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (routeContext) => TraditionScreen(
+          current: widget.tradition,
+          canCancel: true,
+          onChosen: (tradition) async {
+            await onChangeTradition(tradition);
+            if (routeContext.mounted) Navigator.of(routeContext).pop();
+          },
+        ),
+      ),
+    );
   }
 
   Future<void> _showNoteOptions(Note note) {
@@ -236,6 +304,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         title: Text(auth.displayName ?? 'Your account'),
         message: auth.email == null ? null : Text(auth.email!),
         actions: [
+          if (widget.onChangeTradition case final onChange?)
+            CupertinoActionSheetAction(
+              onPressed: () {
+                Navigator.of(context).pop();
+                _changeTradition(onChange);
+              },
+              child: Text('Teachings: ${widget.tradition.name}'),
+            ),
           CupertinoActionSheetAction(
             onPressed: () {
               Navigator.of(context).pop();
@@ -289,6 +365,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Future<void> _signOut() async {
     await _disconnectWidget();
+    // Stop this phone getting the account's notifications.
+    if (widget.pushService?.token case final token?) {
+      try {
+        await widget.notesService.deletePushToken(token.token);
+      } on FriendsFailure {
+        // The next person to sign in here takes the token over anyway.
+      }
+    }
     // The app swaps to the log in screen once this lands.
     try {
       await widget.authService.signOut();

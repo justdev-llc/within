@@ -108,6 +108,21 @@ class NotesService {
     () => _db.rpc('delete_widget_key', params: {'widget_key': key}),
   );
 
+  /// Sends this phone's notifications to the signed-in account.
+  Future<void> registerPushToken(String token, {required bool sandbox}) => _run(
+    'register push token',
+    () => _db.rpc(
+      'register_push_token',
+      params: {'token': token, 'sandbox': sandbox},
+    ),
+  );
+
+  /// Stops this phone getting the account's notifications.
+  Future<void> deletePushToken(String token) => _run(
+    'delete push token',
+    () => _db.rpc('delete_push_token', params: {'token': token}),
+  );
+
   /// Why [body] can't be sent, or null if it can.
   static String? problemWith(String body) {
     final text = body.trim();

@@ -6,9 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:within/app/links.dart';
 import 'package:within/app/within_app.dart';
+import 'package:within/models/tradition.dart';
 import 'package:within/screens/auth_screen.dart';
 import 'package:within/screens/friends_screen.dart';
 import 'package:within/screens/home_screen.dart';
+import 'package:within/screens/name_screen.dart';
+import 'package:within/screens/reset_password_screen.dart';
+import 'package:within/screens/tradition_screen.dart';
 import 'package:within/services/auth_service.dart';
 import 'package:within/services/friends_service.dart';
 import 'package:within/services/notes_service.dart';
@@ -18,6 +22,9 @@ import 'package:within/services/widget_service.dart';
 class _FakeWidgetService extends WidgetService {
   @override
   Future<String?> disconnect() async => null;
+
+  @override
+  Future<void> setTradition(Tradition tradition) async {}
 
   @override
   Future<void> refresh() async {}
@@ -76,6 +83,36 @@ class _FakeAuthService extends AuthService {
   @override
   Future<void> sendPasswordReset(String email) async => resets.add(email);
 
+  /// The name friends see; null is an Apple account that didn't share one.
+  String? name = 'Sam';
+
+  @override
+  String? get displayName => name;
+
+  @override
+  Future<void> setDisplayName(String name) async {
+    this.name = name;
+    _changes.add(AuthState(AuthChangeEvent.userUpdated, null));
+  }
+
+  /// The code the reset email "contained".
+  String resetCode = '123456';
+  final newPasswords = <String>[];
+
+  @override
+  Future<void> verifyResetCode({
+    required String email,
+    required String code,
+  }) async {
+    if (code != resetCode) {
+      throw const AuthFailure('That code is wrong or has expired.');
+    }
+    _signIn();
+  }
+
+  @override
+  Future<void> setPassword(String password) async => newPasswords.add(password);
+
   @override
   Future<void> signOut() async {
     signedIn = false;
@@ -123,10 +160,13 @@ void main() {
     AuthService auth, {
     FriendsService? friends,
     Stream<Uri> links = const Stream.empty(),
+    Tradition? tradition = Tradition.buddhism,
   }) async {
     await tester.pumpWidget(
       WithinApp(
         teachingService: teachings,
+        tradition: tradition,
+        loadTeachings: (_) async => teachings,
         widgetService: _FakeWidgetService(),
         authService: auth,
         friendsService: friends ?? FriendsService(null),
@@ -249,6 +289,21 @@ void main() {
       expect(find.byType(HomeScreen), findsOneWidget);
     });
 
+    testWidgets('a new account chooses its teachings after signing in', (
+      tester,
+    ) async {
+      await launch(tester, _FakeAuthService(), tradition: null);
+      expect(find.byType(AuthScreen), findsOneWidget);
+      expect(find.byType(TraditionScreen), findsNothing);
+
+      await tapAndSettle(tester, 'Continue with Apple');
+      expect(find.byType(TraditionScreen), findsOneWidget);
+      expect(find.byType(HomeScreen), findsNothing);
+
+      await tapAndSettle(tester, 'Buddhism');
+      expect(find.byType(HomeScreen), findsOneWidget);
+    });
+
     testWidgets('closing the Apple sheet quietly stays', (tester) async {
       final auth = _FakeAuthService()..appleResult = false;
       await launch(tester, auth);
@@ -297,7 +352,111 @@ void main() {
       await tapAndSettle(tester, 'Forgot password?');
 
       expect(auth.resets.single, 'jeet@example.com');
-      expect(find.text('Check your inbox'), findsOneWidget);
+      expect(find.byType(ResetPasswordScreen), findsOneWidget);
+    });
+
+    Future<void> openReset(WidgetTester tester, _FakeAuthService auth) async {
+      await launch(tester, auth);
+      await fillIn(tester, ['jeet@example.com']);
+      await tapAndSettle(tester, 'Forgot password?');
+    }
+
+    testWidgets('a code and new password sign in', (tester) async {
+      final auth = _FakeAuthService();
+      await openReset(tester, auth);
+
+      await fillIn(tester, ['123456', 'new password']);
+      await tapAndSettle(tester, 'Save new password');
+
+      expect(auth.newPasswords, ['new password']);
+      expect(find.byType(ResetPasswordScreen), findsNothing);
+      expect(find.byType(HomeScreen), findsOneWidget);
+    });
+
+    testWidgets('explains a wrong code', (tester) async {
+      final auth = _FakeAuthService();
+      await openReset(tester, auth);
+
+      await fillIn(tester, ['999999', 'new password']);
+      await tapAndSettle(tester, 'Save new password');
+
+      expect(find.text('Couldn’t reset your password'), findsOneWidget);
+      expect(auth.newPasswords, isEmpty);
+    });
+
+    testWidgets('checks the new password’s length', (tester) async {
+      final auth = _FakeAuthService();
+      await openReset(tester, auth);
+
+      await fillIn(tester, ['123456', 'short']);
+      await tapAndSettle(tester, 'Save new password');
+
+      expect(find.text('Use at least 8 characters.'), findsOneWidget);
+      expect(auth.newPasswords, isEmpty);
+    });
+
+    testWidgets('can send a new code', (tester) async {
+      final auth = _FakeAuthService();
+      await openReset(tester, auth);
+
+      await tapAndSettle(tester, 'Send a new code');
+
+      expect(auth.resets, ['jeet@example.com', 'jeet@example.com']);
+      expect(find.text('New code sent'), findsOneWidget);
+    });
+
+    testWidgets('can be cancelled', (tester) async {
+      final auth = _FakeAuthService();
+      await openReset(tester, auth);
+
+      await tapAndSettle(tester, 'Cancel');
+
+      expect(find.byType(ResetPasswordScreen), findsNothing);
+      expect(find.text('Welcome to Within'), findsOneWidget);
+    });
+  });
+
+  group('name', () {
+    testWidgets('asks for one when Apple didn’t share it', (tester) async {
+      final auth = _FakeAuthService()..name = null;
+      await launch(tester, auth);
+
+      await tapAndSettle(tester, 'Continue with Apple');
+      expect(find.byType(NameScreen), findsOneWidget);
+      expect(find.byType(HomeScreen), findsNothing);
+
+      await tester.enterText(find.byType(CupertinoTextField), 'Sam');
+      await tapAndSettle(tester, 'Continue');
+
+      expect(auth.name, 'Sam');
+      expect(find.byType(HomeScreen), findsOneWidget);
+    });
+
+    testWidgets('won’t take a blank name', (tester) async {
+      final auth = _FakeAuthService(signedIn: true)..name = null;
+      await launch(tester, auth);
+
+      await tester.enterText(find.byType(CupertinoTextField), '   ');
+      await tapAndSettle(tester, 'Continue');
+
+      expect(find.text('Enter your name.'), findsOneWidget);
+      expect(auth.name, isNull);
+    });
+
+    testWidgets('can sign out instead', (tester) async {
+      final auth = _FakeAuthService(signedIn: true)..name = null;
+      await launch(tester, auth);
+
+      await tapAndSettle(tester, 'Not you? Sign out');
+
+      expect(find.byType(AuthScreen), findsOneWidget);
+    });
+
+    testWidgets('isn’t asked when the account has one', (tester) async {
+      await launch(tester, _FakeAuthService(signedIn: true));
+
+      expect(find.byType(NameScreen), findsNothing);
+      expect(find.byType(HomeScreen), findsOneWidget);
     });
   });
 

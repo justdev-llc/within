@@ -5,10 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthState;
 
 import '../screens/auth_screen.dart';
+import '../models/tradition.dart';
 import '../screens/home_screen.dart';
+import '../screens/name_screen.dart';
+import '../screens/tradition_screen.dart';
 import '../services/auth_service.dart';
 import '../services/friends_service.dart';
 import '../services/notes_service.dart';
+import '../services/push_service.dart';
 import '../services/teaching_service.dart';
 import '../services/widget_service.dart';
 import 'theme.dart';
@@ -21,11 +25,25 @@ class WithinApp extends StatefulWidget {
     required this.authService,
     required this.friendsService,
     required this.notesService,
+    this.tradition = Tradition.buddhism,
+    this.loadTeachings = _loadTeachings,
+    this.pushService,
     this.links = const Stream.empty(),
     this.clock = DateTime.now,
   });
 
+  /// The teachings of [tradition], loaded at launch.
   final TeachingService teachingService;
+
+  /// The tradition chosen on this phone, or null if none has been yet, in
+  /// which case it's asked for right after signing in.
+  final Tradition? tradition;
+
+  final PushService? pushService;
+
+  /// Loads another tradition's teachings when someone switches.
+  final Future<TeachingService> Function(Tradition tradition) loadTeachings;
+
   final WidgetService widgetService;
   final AuthService authService;
   final FriendsService friendsService;
@@ -37,6 +55,9 @@ class WithinApp extends StatefulWidget {
 
   @override
   State<WithinApp> createState() => _WithinAppState();
+
+  static Future<TeachingService> _loadTeachings(Tradition tradition) =>
+      TeachingService.load(tradition: tradition);
 }
 
 class _WithinAppState extends State<WithinApp> {
@@ -54,6 +75,20 @@ class _WithinAppState extends State<WithinApp> {
 
   /// From an invite link, waiting for the user to log in.
   String? _pendingInvite;
+
+  late Tradition? _tradition = widget.tradition;
+  late TeachingService _teachings = widget.teachingService;
+
+  /// Switches the app and widget to [tradition]'s teachings.
+  Future<void> _chooseTradition(Tradition tradition) async {
+    final teachings = await widget.loadTeachings(tradition);
+    await widget.widgetService.setTradition(tradition);
+    if (!mounted) return;
+    setState(() {
+      _tradition = tradition;
+      _teachings = teachings;
+    });
+  }
 
   @override
   void initState() {
@@ -145,20 +180,35 @@ class _WithinAppState extends State<WithinApp> {
           // screens to their content; make them fill the window instead.
           layoutBuilder: (current, previous) =>
               Stack(fit: StackFit.expand, children: [...previous, ?current]),
-          child: _needsAuth
-              ? AuthScreen(
-                  key: const ValueKey('auth'),
-                  authService: widget.authService,
-                )
-              : HomeScreen(
-                  key: const ValueKey('home'),
-                  teachingService: widget.teachingService,
-                  widgetService: widget.widgetService,
-                  authService: widget.authService,
-                  friendsService: widget.friendsService,
-                  notesService: widget.notesService,
-                  clock: widget.clock,
-                ),
+          child: switch (_tradition) {
+            _ when _needsAuth => AuthScreen(
+              key: const ValueKey('auth'),
+              authService: widget.authService,
+            ),
+            // Apple didn't share a name, so ask for the one friends see.
+            _ when widget.authService.needsName => NameScreen(
+              key: const ValueKey('name'),
+              authService: widget.authService,
+            ),
+            // Just signed up (or in, on a new phone): choose whose teachings
+            // to show before going home.
+            null => TraditionScreen(
+              key: const ValueKey('tradition'),
+              onChosen: _chooseTradition,
+            ),
+            final Tradition tradition => HomeScreen(
+              key: const ValueKey('home'),
+              teachingService: _teachings,
+              tradition: tradition,
+              onChangeTradition: _chooseTradition,
+              pushService: widget.pushService,
+              widgetService: widget.widgetService,
+              authService: widget.authService,
+              friendsService: widget.friendsService,
+              notesService: widget.notesService,
+              clock: widget.clock,
+            ),
+          },
         ),
       ),
     );

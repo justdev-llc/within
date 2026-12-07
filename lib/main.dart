@@ -5,9 +5,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/within_app.dart';
 import 'env/env.dart';
+import 'models/tradition.dart';
 import 'services/auth_service.dart';
 import 'services/friends_service.dart';
 import 'services/notes_service.dart';
+import 'services/push_service.dart';
 import 'services/teaching_service.dart';
 import 'services/widget_service.dart';
 
@@ -31,7 +33,6 @@ Future<void> main() async {
     );
   }
 
-  final teachingService = await TeachingService.load();
   // The widget fetches friends' notes itself with these.
   final widgetService = WidgetService(
     supabaseUrl: Env.supabaseUrl,
@@ -39,13 +40,22 @@ Future<void> main() async {
   );
   await widgetService.initialize();
 
+  // Null until chosen; the app asks right after signing in. Until then
+  // Buddhism's are loaded, as the widget shows those too.
+  final tradition = await widgetService.tradition();
+  final teachingService = await TeachingService.load(
+    tradition: tradition ?? Tradition.buddhism,
+  );
+
   runApp(
     WithinApp(
       teachingService: teachingService,
+      tradition: tradition,
       widgetService: widgetService,
       authService: AuthService(supabase),
       friendsService: FriendsService(supabase),
       notesService: NotesService(supabase),
+      pushService: PushService(),
       links: AppLinks().uriLinkStream,
     ),
   );

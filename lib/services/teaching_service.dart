@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import '../models/teaching.dart';
+import '../models/tradition.dart';
 
 /// Loads a tradition's teachings and picks the one assigned to a calendar date.
 ///
@@ -26,11 +27,11 @@ class TeachingService {
   final List<Teaching> teachings;
 
   static Future<TeachingService> load({
-    String tradition = 'buddhism',
+    Tradition tradition = Tradition.buddhism,
     AssetBundle? bundle,
   }) async {
     final raw = await (bundle ?? rootBundle).loadString(
-      'assets/teachings/$tradition.json',
+      'assets/teachings/${tradition.id}.json',
     );
     return TeachingService.fromJsonString(raw);
   }

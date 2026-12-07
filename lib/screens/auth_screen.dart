@@ -4,6 +4,8 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../app/links.dart';
 import '../app/theme.dart';
+import '../widgets/form_page.dart';
+import 'reset_password_screen.dart';
 import '../services/auth_service.dart';
 
 enum AuthMode { logIn, signUp }
@@ -29,8 +31,6 @@ class AuthScreen extends StatefulWidget {
 }
 
 class _AuthScreenState extends State<AuthScreen> {
-  static const minPasswordLength = 8;
-
   late AuthMode _mode = widget.initialMode;
   // Replaced on mode switch so old validation errors don't carry over.
   var _formKey = GlobalKey<FormState>();
@@ -132,10 +132,12 @@ class _AuthScreenState extends State<AuthScreen> {
     }
     if (!mounted) return;
     setState(() => _loading = false);
-    await _alert(
-      'Check your inbox',
-      'If there’s an account for $email, we sent a link to reset the '
-          'password.',
+    await Navigator.of(context).push(
+      CupertinoPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) =>
+            ResetPasswordScreen(authService: widget.authService, email: email),
+      ),
     );
   }
 
@@ -157,34 +159,7 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return CupertinoPageScaffold(
-      backgroundColor: WithinColors.ink,
-      // There's no Material ancestor here, so give plain Text a real style
-      // (otherwise Flutter's yellow-underline fallback shows).
-      child: DefaultTextStyle(
-        style: CupertinoTheme.of(context).textTheme.textStyle,
-        child: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(vertical: 24),
-              child: ConstrainedBox(
-                // Centres the form vertically, and still scrolls when the
-                // keyboard takes the space.
-                constraints: BoxConstraints(
-                  minHeight: (constraints.maxHeight - 48).clamp(
-                    0,
-                    double.infinity,
-                  ),
-                ),
-                child: Center(child: _form()),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => FormPage(child: _form());
 
   Widget _form() {
     return Form(
@@ -196,7 +171,13 @@ class _AuthScreenState extends State<AuthScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: _Intro(mode: _mode),
+              child: FormIntro(
+                showLogo: true,
+                title: _signingUp ? 'Create your account' : 'Welcome to Within',
+                message: _signingUp
+                    ? 'So friends can send a few kind words to your widget.'
+                    : 'Log in to see today’s teaching and words from friends.',
+              ),
             ),
             const SizedBox(height: 16),
             _fields(),
@@ -214,7 +195,7 @@ class _AuthScreenState extends State<AuthScreen> {
               ),
             Padding(
               padding: EdgeInsets.fromLTRB(20, _signingUp ? 24 : 8, 20, 0),
-              child: _SubmitButton(
+              child: SubmitButton(
                 label: _signingUp ? 'Create account' : 'Log in',
                 loading: _loading,
                 onPressed: _submit,
@@ -264,21 +245,8 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   Widget _fields() {
-    return CupertinoFormSection.insetGrouped(
-      backgroundColor: WithinColors.ink,
-      decoration: BoxDecoration(
-        color: WithinColors.inkRaised,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      footer: _signingUp
-          ? Text(
-              'Your name is what friends will see.',
-              style: TextStyle(
-                fontSize: 13,
-                color: WithinColors.paper.withValues(alpha: 0.45),
-              ),
-            )
-          : null,
+    return FormFields(
+      footer: _signingUp ? 'Your name is what friends will see.' : null,
       children: [
         if (_signingUp)
           CupertinoTextFormFieldRow(
@@ -321,52 +289,10 @@ class _AuthScreenState extends State<AuthScreen> {
             if (!_signingUp) {
               return password.isEmpty ? 'Enter your password.' : null;
             }
-            return password.length < minPasswordLength
-                ? 'Use at least $minPasswordLength characters.'
+            return password.length < AuthService.minPasswordLength
+                ? 'Use at least ${AuthService.minPasswordLength} characters.'
                 : null;
           },
-        ),
-      ],
-    );
-  }
-}
-
-class _Intro extends StatelessWidget {
-  const _Intro({required this.mode});
-
-  final AuthMode mode;
-
-  @override
-  Widget build(BuildContext context) {
-    final signingUp = mode == AuthMode.signUp;
-    return Column(
-      children: [
-        // The logo's background is the same ink as the page, so it blends in.
-        ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: Image.asset('assets/images/logo.png', width: 72, height: 72),
-        ),
-        const SizedBox(height: 20),
-        Text(
-          signingUp ? 'Create your account' : 'Welcome to Within',
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontFamily: WithinTheme.serif,
-            fontSize: 28,
-            color: WithinColors.paper,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          signingUp
-              ? 'So friends can send a few kind words to your widget.'
-              : 'Log in to see today’s teaching and words from friends.',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 15,
-            height: 1.4,
-            color: WithinColors.paper.withValues(alpha: 0.6),
-          ),
         ),
       ],
     );
@@ -439,36 +365,6 @@ class _OrDivider extends StatelessWidget {
           line,
         ],
       ),
-    );
-  }
-}
-
-class _SubmitButton extends StatelessWidget {
-  const _SubmitButton({
-    required this.label,
-    required this.loading,
-    required this.onPressed,
-  });
-
-  final String label;
-  final bool loading;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return CupertinoButton.filled(
-      color: WithinColors.sage,
-      disabledColor: WithinColors.sage.withValues(alpha: 0.5),
-      onPressed: loading ? null : onPressed,
-      child: loading
-          ? const CupertinoActivityIndicator(color: WithinColors.ink)
-          : Text(
-              label,
-              style: const TextStyle(
-                color: WithinColors.ink,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
     );
   }
 }

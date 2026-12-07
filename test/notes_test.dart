@@ -1,18 +1,23 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:within/app/links.dart';
+import 'package:within/models/tradition.dart';
 import 'package:within/screens/compose_note_sheet.dart';
 import 'package:within/screens/friends_screen.dart';
 import 'package:within/screens/home_screen.dart';
 import 'package:within/services/auth_service.dart';
 import 'package:within/services/friends_service.dart';
 import 'package:within/services/notes_service.dart';
+import 'package:within/services/push_service.dart';
 import 'package:within/services/teaching_service.dart';
 import 'package:within/services/widget_service.dart';
+import 'package:within/widgets/note_card.dart';
 
 class _FakeAuthService extends AuthService {
   _FakeAuthService() : super(null);
@@ -72,6 +77,15 @@ class _FakeNotesService extends NotesService {
   @override
   Future<void> report(Note note) async => reported.add(note.id);
 
+  final pushTokens = <String>{};
+
+  @override
+  Future<void> registerPushToken(String token, {required bool sandbox}) async =>
+      pushTokens.add(token);
+
+  @override
+  Future<void> deletePushToken(String token) async => pushTokens.remove(token);
+
   @override
   Future<void> send({
     required String friendId,
@@ -130,6 +144,31 @@ class _FakeWidgetService extends WidgetService {
   Future<void> showNote(Note? note) async => shownNotes.add(note);
 }
 
+/// Stands in for iOS: allowing notifications hands over a token.
+class _FakePushService extends PushService {
+  _FakePushService() : super(channel: const MethodChannel('test/push'));
+
+  final _tokenStream = StreamController<PushToken>.broadcast();
+  final _noteStream = StreamController<void>.broadcast();
+  int registrations = 0;
+
+  @override
+  Stream<PushToken> get tokens => _tokenStream.stream;
+
+  @override
+  Stream<void> get notes => _noteStream.stream;
+
+  @override
+  Future<bool> register() async {
+    registrations++;
+    token = const PushToken('abc123', sandbox: true);
+    _tokenStream.add(token!);
+    return true;
+  }
+
+  void noteArrives() => _noteStream.add(null);
+}
+
 final _bobsNote = Note(
   id: 'n1',
   senderId: 'b',
@@ -148,6 +187,8 @@ void main() {
   late _FakeFriendsService friends;
   late _FakeWidgetService widgets;
   late List<Uri> opened;
+  late List<Tradition> switched;
+  late _FakePushService push;
 
   Future<void> openHome(WidgetTester tester, {Note? note}) async {
     auth = _FakeAuthService();
@@ -155,6 +196,8 @@ void main() {
     friends = _FakeFriendsService();
     widgets = _FakeWidgetService();
     opened = [];
+    switched = [];
+    push = _FakePushService();
     await tester.pumpWidget(
       MaterialApp(
         home: HomeScreen(
@@ -164,6 +207,8 @@ void main() {
           friendsService: friends,
           notesService: notes,
           openLink: (link) async => opened.add(link),
+          onChangeTradition: (tradition) async => switched.add(tradition),
+          pushService: push,
         ),
       ),
     );
@@ -288,6 +333,37 @@ void main() {
     });
   });
 
+  group('notifications', () {
+    testWidgets('registers this phone for notes', (tester) async {
+      await openHome(tester);
+
+      expect(push.registrations, 1);
+      expect(notes.pushTokens, {'abc123'});
+    });
+
+    testWidgets('a note that arrives shows straight away', (tester) async {
+      await openHome(tester);
+      expect(find.byType(NoteCard), findsNothing);
+
+      notes.note = _bobsNote;
+      push.noteArrives();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Thinking of you today.'), findsOneWidget);
+      expect(widgets.shownNotes.last, _bobsNote);
+    });
+
+    testWidgets('signing out stops this phone’s notifications', (tester) async {
+      await openHome(tester);
+
+      await tester.tap(find.byIcon(CupertinoIcons.person_crop_circle));
+      await tester.pumpAndSettle();
+      await tapAndSettle(tester, 'Sign out');
+
+      expect(notes.pushTokens, isEmpty);
+    });
+  });
+
   group('account', () {
     Future<void> openAccount(WidgetTester tester) async {
       await tester.tap(find.byIcon(CupertinoIcons.person_crop_circle));
@@ -303,6 +379,29 @@ void main() {
       await tapAndSettle(tester, 'Privacy Policy');
 
       expect(opened, [WithinLinks.terms, WithinLinks.privacy]);
+    });
+
+    testWidgets('changes whose teachings to show', (tester) async {
+      await openHome(tester);
+
+      await openAccount(tester);
+      await tapAndSettle(tester, 'Teachings: Buddhism');
+      expect(find.text('Choose your teachings'), findsOneWidget);
+      await tapAndSettle(tester, 'Hinduism');
+
+      expect(switched, [Tradition.hinduism]);
+      expect(find.text('Choose your teachings'), findsNothing);
+    });
+
+    testWidgets('changing teachings can be cancelled', (tester) async {
+      await openHome(tester);
+
+      await openAccount(tester);
+      await tapAndSettle(tester, 'Teachings: Buddhism');
+      await tapAndSettle(tester, 'Cancel');
+
+      expect(switched, isEmpty);
+      expect(find.text('Choose your teachings'), findsNothing);
     });
 
     testWidgets('deletes the account after confirming', (tester) async {

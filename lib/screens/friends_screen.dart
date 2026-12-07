@@ -127,6 +127,16 @@ class _FriendsScreenState extends State<FriendsScreen> {
     }
   }
 
+  Future<void> _setMuted(Friend friend, bool muted) async {
+    _replace(friend.copyWith(muted: muted));
+    try {
+      await _service.setMuted(friend.id, muted);
+    } on FriendsFailure catch (failure) {
+      _replace(friend);
+      if (mounted) await _alert('Couldn’t change that', failure.message);
+    }
+  }
+
   void _replace(Friend friend) {
     if (!mounted) return;
     setState(() {
@@ -147,7 +157,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
     if (sent && mounted) {
       await _alert(
         'Sent to ${friend.name}',
-        'It’ll appear on their widget within the hour, and stay for 24 hours.',
+        'It’ll show on their widget shortly, and stay for 24 hours.',
       );
     }
   }
@@ -173,6 +183,15 @@ class _FriendsScreenState extends State<FriendsScreen> {
             },
             child: Text(
               friend.showOnWidget ? 'Hide from my widget' : 'Show on my widget',
+            ),
+          ),
+          CupertinoActionSheetAction(
+            onPressed: () {
+              Navigator.of(context).pop();
+              _setMuted(friend, !friend.muted);
+            },
+            child: Text(
+              friend.muted ? 'Unmute notifications' : 'Mute notifications',
             ),
           ),
           CupertinoActionSheetAction(
@@ -382,14 +401,17 @@ class _FriendsScreenState extends State<FriendsScreen> {
         header: 'Your friends',
         footer:
             'Tap a friend to send them a note, hide them from your widget, '
-            'remove them or block them.',
+            'mute them, remove them or block them.',
         children: [
           for (final friend in friends)
             CupertinoListTile(
               title: Text(friend.name),
-              subtitle: friend.showOnWidget
-                  ? null
-                  : const Text('Hidden from your widget'),
+              subtitle: switch ((friend.showOnWidget, friend.muted)) {
+                (true, false) => null,
+                (false, false) => const Text('Hidden from your widget'),
+                (true, true) => const Text('Muted'),
+                (false, true) => const Text('Hidden from your widget, muted'),
+              },
               trailing: const CupertinoListTileChevron(),
               onTap: () => _showOptions(friend),
             ),

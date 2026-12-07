@@ -135,7 +135,7 @@ struct WithinWidget: Widget {
                 }
         }
         .configurationDisplayName("Daily Teaching")
-        .description("A new teaching from the Buddha each day.")
+        .description("A new teaching each day, from the tradition you choose in Within.")
         .supportedFamilies([.accessoryRectangular, .systemSmall, .systemMedium])
     }
 }

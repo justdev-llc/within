@@ -14,13 +14,19 @@ class FriendsFailure implements Exception {
 /// Someone I'm friends with, and my settings for them.
 @immutable
 class Friend {
-  const Friend({required this.id, this.displayName, this.showOnWidget = true});
+  const Friend({
+    required this.id,
+    this.displayName,
+    this.showOnWidget = true,
+    this.muted = false,
+  });
 
   factory Friend.fromRow(Map<String, dynamic> row) => Friend(
     id: row['friend_id'] as String,
     displayName:
         (row['friend'] as Map<String, dynamic>?)?['display_name'] as String?,
     showOnWidget: row['show_on_widget'] as bool? ?? true,
+    muted: row['muted'] as bool? ?? false,
   );
 
   final String id;
@@ -31,12 +37,16 @@ class Friend {
   /// Whether their messages may replace the teaching on my widget.
   final bool showOnWidget;
 
+  /// No notifications for their notes.
+  final bool muted;
+
   String get name => displayName ?? 'A friend';
 
-  Friend copyWith({bool? showOnWidget}) => Friend(
+  Friend copyWith({bool? showOnWidget, bool? muted}) => Friend(
     id: id,
     displayName: displayName,
     showOnWidget: showOnWidget ?? this.showOnWidget,
+    muted: muted ?? this.muted,
   );
 }
 
@@ -57,7 +67,7 @@ class FriendsService {
         .from('friendships')
         // friendships has two keys to profiles; name the friend's one.
         .select(
-          'friend_id, show_on_widget, '
+          'friend_id, show_on_widget, muted, '
           'friend:profiles!friendships_friend_id_fkey(display_name)',
         )
         .order('created_at');
@@ -89,6 +99,15 @@ class FriendsService {
     () => _db
         .from('friendships')
         .update({'show_on_widget': show})
+        .eq('friend_id', friendId),
+  );
+
+  Future<void> setMuted(String friendId, bool muted) => _run(
+    'muted $muted',
+    // Row level security limits this to my own row for them.
+    () => _db
+        .from('friendships')
+        .update({'muted': muted})
         .eq('friend_id', friendId),
   );
 

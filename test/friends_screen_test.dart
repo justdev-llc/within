@@ -56,6 +56,14 @@ class _FakeFriendsService extends FriendsService {
   }
 
   @override
+  Future<void> setMuted(String friendId, bool muted) async {
+    if (failure != null) throw failure!;
+    _friends = [
+      for (final f in _friends) f.id == friendId ? f.copyWith(muted: muted) : f,
+    ];
+  }
+
+  @override
   Future<void> removeFriend(String friendId) async {
     removed.add(friendId);
     _friends.removeWhere((f) => f.id == friendId);
@@ -178,6 +186,21 @@ void main() {
     await tapAndSettle(tester, 'Hide from my widget');
 
     expect(find.text('Hidden from your widget'), findsOneWidget);
+  });
+
+  testWidgets('mutes and unmutes a friend', (tester) async {
+    final service = _FakeFriendsService(friends: const [alice]);
+    await open(tester, service);
+
+    await tapAndSettle(tester, 'Alice');
+    await tapAndSettle(tester, 'Mute notifications');
+    expect(find.text('Muted'), findsOneWidget);
+    expect((await service.friends()).single.muted, isTrue);
+
+    await tapAndSettle(tester, 'Alice');
+    await tapAndSettle(tester, 'Unmute notifications');
+    expect(find.text('Muted'), findsNothing);
+    expect((await service.friends()).single.muted, isFalse);
   });
 
   testWidgets('removes a friend after confirming', (tester) async {
