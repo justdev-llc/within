@@ -187,7 +187,7 @@ void main() {
   late _FakeFriendsService friends;
   late _FakeWidgetService widgets;
   late List<Uri> opened;
-  late List<Tradition> switched;
+  late List<List<Tradition>> switched;
   late _FakePushService push;
 
   Future<void> openHome(WidgetTester tester, {Note? note}) async {
@@ -207,7 +207,7 @@ void main() {
           friendsService: friends,
           notesService: notes,
           openLink: (link) async => opened.add(link),
-          onChangeTradition: (tradition) async => switched.add(tradition),
+          onChangeTraditions: (traditions) async => switched.add(traditions),
           pushService: push,
         ),
       ),
@@ -387,9 +387,15 @@ void main() {
       await openAccount(tester);
       await tapAndSettle(tester, 'Teachings: Buddhism');
       expect(find.text('Choose your teachings'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Hinduism'), 100);
       await tapAndSettle(tester, 'Hinduism');
+      // Nothing is saved until Save.
+      expect(switched, isEmpty);
+      await tapAndSettle(tester, 'Save');
 
-      expect(switched, [Tradition.hinduism]);
+      expect(switched, [
+        [Tradition.buddhism, Tradition.hinduism],
+      ]);
       expect(find.text('Choose your teachings'), findsNothing);
     });
 

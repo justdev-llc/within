@@ -10,15 +10,16 @@ import 'package:within/services/notes_service.dart';
 import 'package:within/services/teaching_service.dart';
 import 'package:within/services/widget_service.dart';
 
-/// Remembers the tradition in memory instead of the App Group.
+/// Remembers the traditions in memory instead of the App Group.
 class _FakeWidgetService extends WidgetService {
-  Tradition? saved;
+  List<Tradition>? saved;
 
   @override
-  Future<Tradition?> tradition() async => saved;
+  Future<List<Tradition>?> traditions() async => saved;
 
   @override
-  Future<void> setTradition(Tradition tradition) async => saved = tradition;
+  Future<void> setTraditions(List<Tradition> traditions) async =>
+      saved = traditions;
 
   @override
   Future<String?> disconnect() async => null;
@@ -31,17 +32,23 @@ TeachingService _library(Tradition tradition) => TeachingService.fromJsonString(
   File('assets/teachings/${tradition.id}.json').readAsStringSync(),
 );
 
+TeachingService _mix(List<Tradition> traditions) =>
+    TeachingService.mix([for (final t in traditions) _library(t)]);
+
 void main() {
   final now = DateTime(2026, 12, 6, 9);
   late _FakeWidgetService widgets;
 
-  Future<void> launch(WidgetTester tester, {Tradition? tradition}) async {
-    widgets = _FakeWidgetService()..saved = tradition;
+  Future<void> launch(
+    WidgetTester tester, {
+    List<Tradition>? traditions,
+  }) async {
+    widgets = _FakeWidgetService()..saved = traditions;
     await tester.pumpWidget(
       WithinApp(
-        teachingService: _library(tradition ?? Tradition.buddhism),
-        tradition: tradition,
-        loadTeachings: (tradition) async => _library(tradition),
+        teachingService: _mix(traditions ?? const [Tradition.buddhism]),
+        traditions: traditions,
+        loadTeachings: (traditions) async => _mix(traditions),
         widgetService: widgets,
         authService: AuthService(null),
         friendsService: FriendsService(null),
@@ -52,16 +59,45 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('asks for a tradition on first launch', (tester) async {
+  /// Scrolls whichever way [text] is, then taps it.
+  Future<void> tap(WidgetTester tester, String text) async {
+    final option = find.text(text);
+    if (option.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(option, 100);
+    } else {
+      await tester.ensureVisible(option);
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text(text));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('asks for traditions on first launch', (tester) async {
     await launch(tester);
 
     expect(find.text('Choose your teachings'), findsOneWidget);
+    expect(find.text('All traditions'), findsOneWidget);
     for (final tradition in Tradition.values) {
       await tester.scrollUntilVisible(find.text(tradition.source), 100);
       expect(find.text(tradition.name), findsOneWidget);
     }
-    // Nothing to cancel back to yet.
+    // Nothing to cancel back to yet, and nothing chosen.
     expect(find.text('Cancel'), findsNothing);
+    expect(find.text('Choose at least one'), findsOneWidget);
+  });
+
+  testWidgets('needs at least one before continuing', (tester) async {
+    await launch(tester);
+
+    await tester.tap(find.text('Choose at least one'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TraditionScreen), findsOneWidget);
+    expect(widgets.saved, isNull);
+
+    // Ticking and unticking leaves nothing chosen again.
+    await tap(tester, 'Islam');
+    await tap(tester, 'Islam');
+    expect(find.text('Choose at least one'), findsOneWidget);
   });
 
   testWidgets('choosing one shows its teaching and tells the widget', (
@@ -69,8 +105,8 @@ void main() {
   ) async {
     await launch(tester);
 
-    await tester.scrollUntilVisible(find.text('Islam'), 100);
-    await tester.tap(find.text('Islam'));
+    await tap(tester, 'Islam');
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
     final expected = _library(Tradition.islam).forDate(now);
@@ -78,11 +114,47 @@ void main() {
     expect(find.text(expected.text), findsOneWidget);
     expect(find.text(expected.reference), findsOneWidget);
     expect(find.text('Translated by Marmaduke Pickthall'), findsOneWidget);
-    expect(widgets.saved, Tradition.islam);
+    expect(widgets.saved, [Tradition.islam]);
   });
 
-  testWidgets('skips the question once a tradition is chosen', (tester) async {
-    await launch(tester, tradition: Tradition.christianity);
+  testWidgets('choosing several takes turns between them', (tester) async {
+    await launch(tester);
+
+    await tap(tester, 'Islam');
+    await tap(tester, 'Buddhism');
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    // Saved in a fixed order, whatever order they were ticked in.
+    expect(widgets.saved, [Tradition.buddhism, Tradition.islam]);
+    final expected = _mix([Tradition.buddhism, Tradition.islam]).forDate(now);
+    expect(find.text(expected.text), findsOneWidget);
+  });
+
+  testWidgets('all traditions ticks every one', (tester) async {
+    await launch(tester);
+
+    await tap(tester, 'All traditions');
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    expect(widgets.saved, Tradition.values);
+    expect(find.text(_mix(Tradition.values).forDate(now).text), findsOneWidget);
+  });
+
+  testWidgets('all traditions unticks every one when all are ticked', (
+    tester,
+  ) async {
+    await launch(tester);
+
+    await tap(tester, 'All traditions');
+    await tap(tester, 'All traditions');
+
+    expect(find.text('Choose at least one'), findsOneWidget);
+  });
+
+  testWidgets('skips the question once traditions are chosen', (tester) async {
+    await launch(tester, traditions: [Tradition.christianity]);
 
     final expected = _library(Tradition.christianity).forDate(now);
     expect(find.text('Choose your teachings'), findsNothing);
@@ -93,8 +165,48 @@ void main() {
   test('every tradition loads from the app bundle', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
     for (final tradition in Tradition.values) {
-      final service = await TeachingService.load(tradition: tradition);
+      final service = await TeachingService.load(traditions: [tradition]);
       expect(service.teachings.first.tradition, tradition.id);
     }
+    final all = await TeachingService.load(traditions: Tradition.values);
+    expect(
+      all.teachings.map((t) => t.tradition).toSet(),
+      Tradition.values.map((t) => t.id).toSet(),
+    );
+  });
+
+  group('saved lists', () {
+    test('read old single choices and new lists', () {
+      expect(Tradition.parseList('islam'), [Tradition.islam]);
+      expect(Tradition.parseList('islam, buddhism,nope'), [
+        Tradition.buddhism,
+        Tradition.islam,
+      ]);
+      expect(Tradition.parseList(null), isNull);
+      expect(Tradition.parseList('nope'), isNull);
+    });
+
+    test('round-trip in a fixed order', () {
+      final saved = Tradition.saveList([Tradition.islam, Tradition.hinduism]);
+      expect(saved, 'hinduism,islam');
+      expect(Tradition.parseList(saved), [Tradition.hinduism, Tradition.islam]);
+    });
+
+    test('describe the choice', () {
+      expect(Tradition.describe([Tradition.islam]), 'Islam');
+      expect(
+        Tradition.describe([Tradition.islam, Tradition.buddhism]),
+        'Buddhism and Islam',
+      );
+      expect(
+        Tradition.describe([
+          Tradition.buddhism,
+          Tradition.christianity,
+          Tradition.islam,
+        ]),
+        'Buddhism, Christianity and Islam',
+      );
+      expect(Tradition.describe(Tradition.values), 'All traditions');
+    });
   });
 }

@@ -31,12 +31,14 @@ struct TeachingTimelineProvider: TimelineProvider {
         attribution: nil
     )
 
-    /// The tradition chosen in the app (saved by `WidgetService.setTradition`),
-    /// read on every reload so a switch shows up straight away.
+    /// The traditions chosen in the app (saved by `WidgetService.setTraditions`
+    /// as e.g. "buddhism,islam"), read on every reload so a change shows up
+    /// straight away.
     private var store: TeachingStore? {
-        let tradition = UserDefaults(suiteName: NoteFetcher.appGroup)?
+        let saved = UserDefaults(suiteName: NoteFetcher.appGroup)?
             .string(forKey: "tradition") ?? "buddhism"
-        return TeachingStore.load(tradition: tradition) ?? TeachingStore.load()
+        let traditions = saved.split(separator: ",").map(String.init)
+        return TeachingStore.load(traditions: traditions) ?? TeachingStore.load()
     }
 
     private func teaching(for date: Date) -> Teaching {

@@ -19,26 +19,45 @@ private struct TeachingLibrary: Codable {
 }
 
 /// Native mirror of `lib/services/teaching_service.dart`. The selection rule
-/// must stay identical so the app and widgets always show the same teaching:
+/// must stay identical so the app and widgets always show the same teaching.
+/// With k traditions chosen, each sorted by id, in the app's order:
 ///
 ///   dayNumber = whole days from 2025-01-01 to the local calendar date
-///   index     = dayNumber mod teachings.count  (teachings sorted by id)
+///   library   = libraries[dayNumber mod k]          (they take turns daily)
+///   index     = floor(dayNumber / k) mod library.count
 struct TeachingStore {
-    let teachings: [Teaching]
+    let libraries: [[Teaching]]
 
     init(teachings: [Teaching]) {
-        self.teachings = teachings.sorted { $0.id < $1.id }
+        self.init(libraries: [teachings])
     }
+
+    init(libraries: [[Teaching]]) {
+        self.libraries = libraries.map { $0.sorted { $0.id < $1.id } }
+    }
+
+    /// The app's order for traditions; must match the `Tradition` enum.
+    static let traditionOrder = ["buddhism", "christianity", "hinduism", "islam"]
 
     /// Loads the JSON copied into the extension bundle from `assets/teachings/`.
     static func load(tradition: String = "buddhism", bundle: Bundle = .main) -> TeachingStore? {
-        guard
-            let url = bundle.url(forResource: tradition, withExtension: "json"),
-            let data = try? Data(contentsOf: url),
-            let library = try? JSONDecoder().decode(TeachingLibrary.self, from: data),
-            !library.teachings.isEmpty
-        else { return nil }
-        return TeachingStore(teachings: library.teachings)
+        load(traditions: [tradition], bundle: bundle)
+    }
+
+    /// Loads and mixes several traditions, e.g. as saved: "buddhism,islam".
+    /// Unknown ids are skipped; nil if none load.
+    static func load(traditions: [String], bundle: Bundle = .main) -> TeachingStore? {
+        let wanted = Set(traditions.map { $0.trimmingCharacters(in: .whitespaces) })
+        let libraries = traditionOrder.filter(wanted.contains).compactMap { id -> [Teaching]? in
+            guard
+                let url = bundle.url(forResource: id, withExtension: "json"),
+                let data = try? Data(contentsOf: url),
+                let library = try? JSONDecoder().decode(TeachingLibrary.self, from: data),
+                !library.teachings.isEmpty
+            else { return nil }
+            return library.teachings
+        }
+        return libraries.isEmpty ? nil : TeachingStore(libraries: libraries)
     }
 
     /// The user's local calendar, forced to Gregorian so the date components
@@ -66,9 +85,13 @@ struct TeachingStore {
     }
 
     func teaching(for date: Date, calendar: Calendar = localCalendar) -> Teaching {
-        let count = teachings.count
-        // Swift's % keeps the sign, so normalise for dates before the epoch.
-        let index = ((Self.dayNumber(for: date, calendar: calendar) % count) + count) % count
-        return teachings[index]
+        let day = Self.dayNumber(for: date, calendar: calendar)
+        let count = libraries.count
+        // Swift's % keeps the sign, so normalise for dates before the epoch;
+        // subtracting the remainder first makes the division round down.
+        let turn = ((day % count) + count) % count
+        let library = libraries[turn]
+        let round = (day - turn) / count
+        return library[((round % library.count) + library.count) % library.count]
     }
 }

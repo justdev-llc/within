@@ -52,11 +52,11 @@ class WidgetService {
     }
   }
 
-  /// The tradition chosen on this phone, or null if none has been yet. It's
-  /// kept with the widget's data so the app and widget always agree.
-  Future<Tradition?> tradition() async {
+  /// The traditions chosen on this phone, or null if none have been yet.
+  /// They're kept with the widget's data so the app and widget always agree.
+  Future<List<Tradition>?> traditions() async {
     try {
-      return Tradition.fromId(
+      return Tradition.parseList(
         await HomeWidget.getWidgetData<String>(_traditionKey),
       );
     } on Exception {
@@ -64,9 +64,13 @@ class WidgetService {
     }
   }
 
-  /// Switches the app and widget to [tradition]'s teachings.
-  Future<void> setTradition(Tradition tradition) =>
-      _save({_traditionKey: tradition.id});
+  /// Switches the app and widget to [traditions]' teachings.
+  Future<void> setTraditions(List<Tradition> traditions) =>
+      _save({_traditionKey: Tradition.saveList(traditions)});
+
+  /// Forgets the choice when someone signs out, so whoever signs in next is
+  /// asked. The widget goes back to Buddhism's teachings meanwhile.
+  Future<void> forgetTraditions() => _save({_traditionKey: null});
 
   /// The widget key saved for [userId], or null if the widget isn't set up
   /// for them (never connected, or someone else was signed in).

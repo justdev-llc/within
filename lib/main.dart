@@ -42,15 +42,15 @@ Future<void> main() async {
 
   // Null until chosen; the app asks right after signing in. Until then
   // Buddhism's are loaded, as the widget shows those too.
-  final tradition = await widgetService.tradition();
+  final traditions = await widgetService.traditions();
   final teachingService = await TeachingService.load(
-    tradition: tradition ?? Tradition.buddhism,
+    traditions: traditions ?? const [Tradition.buddhism],
   );
 
   runApp(
     WithinApp(
       teachingService: teachingService,
-      tradition: tradition,
+      traditions: traditions,
       widgetService: widgetService,
       authService: AuthService(supabase),
       friendsService: FriendsService(supabase),

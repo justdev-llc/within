@@ -47,4 +47,36 @@ enum Tradition {
     }
     return null;
   }
+
+  /// Reads a saved choice, e.g. "buddhism,islam" (or just "islam", as saved
+  /// before several could be chosen). Null if nothing usable is saved.
+  static List<Tradition>? parseList(String? saved) {
+    final chosen = {
+      for (final id in (saved ?? '').split(',')) ?fromId(id.trim()),
+    };
+    return chosen.isEmpty ? null : inOrder(chosen);
+  }
+
+  /// [traditions] in a fixed order (this enum's), without repeats, so the
+  /// app and widget mix them identically.
+  static List<Tradition> inOrder(Iterable<Tradition> traditions) {
+    final chosen = traditions.toSet();
+    return [
+      for (final tradition in values)
+        if (chosen.contains(tradition)) tradition,
+    ];
+  }
+
+  /// How a choice is saved for the widget.
+  static String saveList(Iterable<Tradition> traditions) =>
+      inOrder(traditions).map((t) => t.id).join(',');
+
+  /// "Buddhism", "Buddhism and Islam", or "All traditions".
+  static String describe(Iterable<Tradition> traditions) {
+    final chosen = inOrder(traditions);
+    if (chosen.length == values.length) return 'All traditions';
+    final names = chosen.map((t) => t.name).toList();
+    if (names.length <= 1) return names.join();
+    return '${names.sublist(0, names.length - 1).join(', ')} and ${names.last}';
+  }
 }

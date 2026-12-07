@@ -84,4 +84,45 @@ void main() {
       expect(() => TeachingService([]), throwsStateError);
     });
   });
+
+  group('mix', () {
+    // Two libraries of 2 and 3, taking turns: day n uses library n mod 2,
+    // at index floor(n / 2) within it.
+    final mixed = TeachingService.mix([
+      TeachingService([_teaching('a2'), _teaching('a1')]),
+      TeachingService([_teaching('b1'), _teaching('b2'), _teaching('b3')]),
+    ]);
+
+    String on(int day) =>
+        mixed.forDate(DateTime(2025, 1, 1).add(Duration(days: day))).id;
+
+    test('takes turns day by day', () {
+      expect(
+        [for (var day = 0; day < 8; day++) on(day)],
+        [
+          'a1', 'b1', 'a2', 'b2', 'a1', 'b3', 'a2', 'b1', //
+        ],
+      );
+    });
+
+    test('before the epoch still takes turns', () {
+      // Day -1 is library 1 in round -1; day -2 is library 0 in round -1.
+      expect(on(-1), 'b3');
+      expect(on(-2), 'a2');
+      expect(on(-3), 'b2');
+    });
+
+    test('every teaching comes round', () {
+      final seen = {for (var day = 0; day < 12; day++) on(day)};
+      expect(seen, {'a1', 'a2', 'b1', 'b2', 'b3'});
+    });
+
+    test('one library behaves as before', () {
+      final single = TeachingService.mix([
+        TeachingService([_teaching('x'), _teaching('y'), _teaching('z')]),
+      ]);
+      expect(single.forDate(DateTime(2025, 1, 2)).id, 'y');
+      expect(single.forDate(DateTime(2024, 12, 31)).id, 'z');
+    });
+  });
 }

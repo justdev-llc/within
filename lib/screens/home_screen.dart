@@ -27,19 +27,19 @@ class HomeScreen extends StatefulWidget {
     required this.authService,
     required this.friendsService,
     required this.notesService,
-    this.tradition = Tradition.buddhism,
-    this.onChangeTradition,
+    this.traditions = const [Tradition.buddhism],
+    this.onChangeTraditions,
     this.pushService,
     this.clock = DateTime.now,
     this.openLink = openInBrowser,
   });
 
-  /// [tradition]'s teachings.
+  /// [traditions]' teachings.
   final TeachingService teachingService;
-  final Tradition tradition;
+  final List<Tradition> traditions;
 
-  /// Switches to another tradition's teachings.
-  final Future<void> Function(Tradition tradition)? onChangeTradition;
+  /// Switches to other traditions' teachings.
+  final Future<void> Function(List<Tradition> traditions)? onChangeTraditions;
 
   /// Notifies about new notes as they're sent; null leaves the widget to
   /// check every 15 minutes.
@@ -64,6 +64,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   late Teaching _teaching;
   Timer? _midnightTimer;
 
+  /// Teachings swipe day by day, a year either way; the page in the middle
+  /// is today.
+  static const _daysEachWay = 365;
+  final _pages = PageController(initialPage: _daysEachWay);
+  int _page = _daysEachWay;
+  bool get _onToday => _page == _daysEachWay;
+
+  DateTime _dayFor(int page) =>
+      DateTime(_today.year, _today.month, _today.day + page - _daysEachWay);
+
   /// The note on my widget right now, from a friend.
   Note? _note;
 
@@ -86,7 +96,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   void didUpdateWidget(HomeScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Switched tradition: show its teaching for today.
+    // Switched traditions: show today's teaching from them.
     if (widget.teachingService != oldWidget.teachingService) _showToday();
   }
 
@@ -94,6 +104,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _midnightTimer?.cancel();
+    _pages.dispose();
     _pushTokens?.cancel();
     _pushNotes?.cancel();
     super.dispose();
@@ -155,8 +166,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   void _showToday() {
     final now = widget.clock();
+    final newDay =
+        !_started ||
+        now.day != _today.day ||
+        now.month != _today.month ||
+        now.year != _today.year;
+    _started = true;
     _today = now;
     _teaching = widget.teachingService.forDate(now);
+    // A new day, or new teachings: back to today's.
+    if (newDay || widget.teachingService != _shownTeachings) _backToToday();
+    _shownTeachings = widget.teachingService;
 
     // Roll over while the app is open at midnight. DateTime normalises day + 1
     // across month/year ends and lands on local midnight even across DST.
@@ -165,6 +185,23 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _midnightTimer = Timer(nextMidnight.difference(now), () {
       if (mounted) setState(_showToday);
     });
+  }
+
+  bool _started = false;
+  TeachingService? _shownTeachings;
+
+  void _backToToday({bool animate = false}) {
+    _page = _daysEachWay;
+    if (!_pages.hasClients) return;
+    if (animate) {
+      _pages.animateToPage(
+        _daysEachWay,
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeOutCubic,
+      );
+    } else {
+      _pages.jumpToPage(_daysEachWay);
+    }
   }
 
   Future<void> _openFriends() async {
@@ -181,17 +218,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _syncNote();
   }
 
-  Future<void> _changeTradition(
-    Future<void> Function(Tradition) onChangeTradition,
+  Future<void> _changeTraditions(
+    Future<void> Function(List<Tradition>) onChangeTraditions,
   ) {
     return Navigator.of(context).push(
       CupertinoPageRoute<void>(
         fullscreenDialog: true,
         builder: (routeContext) => TraditionScreen(
-          current: widget.tradition,
+          current: widget.traditions,
           canCancel: true,
-          onChosen: (tradition) async {
-            await onChangeTradition(tradition);
+          onChosen: (traditions) async {
+            await onChangeTraditions(traditions);
             if (routeContext.mounted) Navigator.of(routeContext).pop();
           },
         ),
@@ -304,13 +341,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         title: Text(auth.displayName ?? 'Your account'),
         message: auth.email == null ? null : Text(auth.email!),
         actions: [
-          if (widget.onChangeTradition case final onChange?)
+          if (widget.onChangeTraditions case final onChange?)
             CupertinoActionSheetAction(
               onPressed: () {
                 Navigator.of(context).pop();
-                _changeTradition(onChange);
+                _changeTraditions(onChange);
               },
-              child: Text('Teachings: ${widget.tradition.name}'),
+              child: Text(
+                'Teachings: ${Tradition.describe(widget.traditions)}',
+              ),
             ),
           CupertinoActionSheetAction(
             onPressed: () {
@@ -437,53 +476,81 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     // Accounts need Supabase; without it the app is teachings only.
     final accounts = widget.authService.isAvailable;
+    const gutter = EdgeInsets.symmetric(horizontal: 28);
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 20),
-              _Header(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 20),
+            Padding(
+              padding: gutter,
+              child: _Header(
                 onFriends: accounts ? _openFriends : null,
                 onAccount: accounts ? _showAccount : null,
               ),
-              Expanded(
-                child: Center(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(vertical: 32),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (_note case final note?) ...[
-                          NoteCard(
-                            note: note,
-                            onOptions: () => _showNoteOptions(note),
-                          ),
-                          const SizedBox(height: 32),
-                        ],
-                        Text(
-                          _formatDate(_today),
-                          style: TextStyle(
-                            fontSize: 13,
-                            letterSpacing: 1.2,
-                            color: WithinColors.paper.withValues(alpha: 0.45),
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        TeachingCard(teaching: _teaching),
-                      ],
-                    ),
-                  ),
+            ),
+            if (_note case final note?)
+              Padding(
+                padding: gutter.copyWith(top: 24),
+                child: NoteCard(
+                  note: note,
+                  onOptions: () => _showNoteOptions(note),
                 ),
               ),
-              _AddWidgetButton(
-                onPressed: () => WidgetInstructions.show(context),
+            // Swipe through the days' teachings; the widget always shows
+            // today's.
+            Expanded(
+              child: PageView.builder(
+                controller: _pages,
+                itemCount: _daysEachWay * 2 + 1,
+                onPageChanged: (page) => setState(() => _page = page),
+                itemBuilder: (context, page) {
+                  final day = _dayFor(page);
+                  return Center(
+                    child: SingleChildScrollView(
+                      padding: gutter.copyWith(top: 32, bottom: 32),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _formatDate(day),
+                            style: TextStyle(
+                              fontSize: 13,
+                              letterSpacing: 1.2,
+                              color: WithinColors.paper.withValues(alpha: 0.45),
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          TeachingCard(
+                            teaching: widget.teachingService.forDate(day),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
               ),
-              const SizedBox(height: 16),
-            ],
-          ),
+            ),
+            Padding(
+              padding: gutter,
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                child: _onToday
+                    ? _AddWidgetButton(
+                        key: const ValueKey('widget'),
+                        onPressed: () => WidgetInstructions.show(context),
+                      )
+                    : _AddWidgetButton(
+                        key: const ValueKey('today'),
+                        label: 'Back to today',
+                        onPressed: () =>
+                            setState(() => _backToToday(animate: true)),
+                      ),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
         ),
       ),
     );
@@ -575,9 +642,14 @@ class _Header extends StatelessWidget {
 }
 
 class _AddWidgetButton extends StatelessWidget {
-  const _AddWidgetButton({required this.onPressed});
+  const _AddWidgetButton({
+    super.key,
+    required this.onPressed,
+    this.label = 'Add the widget to your phone',
+  });
 
   final VoidCallback onPressed;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
@@ -593,9 +665,9 @@ class _AddWidgetButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
           ),
         ),
-        child: const Text(
-          'Add the widget to your phone',
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+        child: Text(
+          label,
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
         ),
       ),
     );

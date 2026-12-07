@@ -24,7 +24,12 @@ class _FakeWidgetService extends WidgetService {
   Future<String?> disconnect() async => null;
 
   @override
-  Future<void> setTradition(Tradition tradition) async {}
+  Future<void> setTraditions(List<Tradition> traditions) async {}
+
+  int forgotten = 0;
+
+  @override
+  Future<void> forgetTraditions() async => forgotten++;
 
   @override
   Future<void> refresh() async {}
@@ -160,12 +165,12 @@ void main() {
     AuthService auth, {
     FriendsService? friends,
     Stream<Uri> links = const Stream.empty(),
-    Tradition? tradition = Tradition.buddhism,
+    List<Tradition>? traditions = const [Tradition.buddhism],
   }) async {
     await tester.pumpWidget(
       WithinApp(
         teachingService: teachings,
-        tradition: tradition,
+        traditions: traditions,
         loadTeachings: (_) async => teachings,
         widgetService: _FakeWidgetService(),
         authService: auth,
@@ -292,7 +297,7 @@ void main() {
     testWidgets('a new account chooses its teachings after signing in', (
       tester,
     ) async {
-      await launch(tester, _FakeAuthService(), tradition: null);
+      await launch(tester, _FakeAuthService(), traditions: null);
       expect(find.byType(AuthScreen), findsOneWidget);
       expect(find.byType(TraditionScreen), findsNothing);
 
@@ -301,6 +306,7 @@ void main() {
       expect(find.byType(HomeScreen), findsNothing);
 
       await tapAndSettle(tester, 'Buddhism');
+      await tapAndSettle(tester, 'Continue');
       expect(find.byType(HomeScreen), findsOneWidget);
     });
 
@@ -528,6 +534,20 @@ void main() {
       await tapAndSettle(tester, 'Sign out');
 
       expect(find.byType(AuthScreen), findsOneWidget);
+      expect(find.byType(HomeScreen), findsNothing);
+    });
+
+    testWidgets('the next person to sign in chooses their teachings', (
+      tester,
+    ) async {
+      await launch(tester, _FakeAuthService(signedIn: true));
+
+      await tester.tap(find.byIcon(CupertinoIcons.person_crop_circle));
+      await tester.pumpAndSettle();
+      await tapAndSettle(tester, 'Sign out');
+      await tapAndSettle(tester, 'Continue with Apple');
+
+      expect(find.byType(TraditionScreen), findsOneWidget);
       expect(find.byType(HomeScreen), findsNothing);
     });
 

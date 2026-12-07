@@ -5,35 +5,57 @@ import 'package:flutter/services.dart';
 import '../models/teaching.dart';
 import '../models/tradition.dart';
 
-/// Loads a tradition's teachings and picks the one assigned to a calendar date.
+/// Loads the chosen traditions' teachings and picks the one for each day.
 ///
 /// The selection rule must stay identical to `TeachingStore.swift` in the
-/// widget extension, otherwise the app and widgets will disagree:
+/// widget extension, otherwise the app and widgets will disagree. With k
+/// traditions chosen, each sorted by id, in `Tradition` order:
 ///
 ///   dayNumber = whole days from 2025-01-01 to the local calendar date
-///   index     = dayNumber mod teachings.length  (teachings sorted by id)
+///   library   = libraries[dayNumber mod k]          (they take turns daily)
+///   index     = floor(dayNumber / k) mod library.length
+///
+/// With one tradition that's simply dayNumber mod teachings.length.
 class TeachingService {
-  TeachingService(List<Teaching> teachings)
-    : teachings = List.unmodifiable(
-        [...teachings]..sort((a, b) => a.id.compareTo(b.id)),
-      ) {
-    if (this.teachings.isEmpty) {
+  TeachingService(List<Teaching> teachings) : this._([teachings]);
+
+  /// Takes turns between [services]' teachings, one each day.
+  TeachingService.mix(List<TeachingService> services)
+    : this._([for (final service in services) ...service._libraries]);
+
+  TeachingService._(List<List<Teaching>> libraries)
+    : _libraries = List.unmodifiable([
+        for (final library in libraries)
+          List<Teaching>.unmodifiable(
+            [...library]..sort((a, b) => a.id.compareTo(b.id)),
+          ),
+      ]) {
+    if (_libraries.isEmpty || _libraries.any((l) => l.isEmpty)) {
       throw StateError('Teaching library is empty');
     }
+    teachings = List.unmodifiable(_libraries.expand((l) => l));
   }
 
   static final DateTime epoch = DateTime.utc(2025, 1, 1);
 
-  final List<Teaching> teachings;
+  final List<List<Teaching>> _libraries;
+
+  /// Every teaching, each tradition's sorted by id.
+  late final List<Teaching> teachings;
 
   static Future<TeachingService> load({
-    Tradition tradition = Tradition.buddhism,
+    List<Tradition> traditions = const [Tradition.buddhism],
     AssetBundle? bundle,
   }) async {
-    final raw = await (bundle ?? rootBundle).loadString(
-      'assets/teachings/${tradition.id}.json',
-    );
-    return TeachingService.fromJsonString(raw);
+    final chosen = Tradition.inOrder(traditions);
+    return TeachingService.mix([
+      for (final tradition in chosen.isEmpty ? [Tradition.buddhism] : chosen)
+        TeachingService.fromJsonString(
+          await (bundle ?? rootBundle).loadString(
+            'assets/teachings/${tradition.id}.json',
+          ),
+        ),
+    ]);
   }
 
   factory TeachingService.fromJsonString(String raw) {
@@ -54,7 +76,12 @@ class TeachingService {
   /// The teaching for [date]'s local calendar day (defaults to today).
   Teaching forDate([DateTime? date]) {
     final local = (date ?? DateTime.now()).toLocal();
-    // Dart's % is Euclidean, so dates before the epoch still map to a valid index.
-    return teachings[dayNumber(local) % teachings.length];
+    final day = dayNumber(local);
+    final count = _libraries.length;
+    // Dart's % is Euclidean, and subtracting it first makes ~/ round down,
+    // so dates before the epoch still map to valid indexes.
+    final library = _libraries[day % count];
+    final round = (day - day % count) ~/ count;
+    return library[round % library.length];
   }
 }

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// Brand palette. `ink` is sampled from the app icon so the icon, app and
-/// widgets share one background; keep it in sync with `WithinWidget.swift`.
+/// Brand palette. `ink` is the background of the app, its launch screen and
+/// the widgets; keep it in sync with `WithinWidget.swift` and
+/// `LaunchScreen.storyboard`. (The app icon's background is a touch darker,
+/// #151414, so the launch logo is cut out with a transparent background.)
 abstract final class WithinColors {
   static const ink = Color(0xFF1B1919);
   static const paper = Color(0xFFF5F1E8);

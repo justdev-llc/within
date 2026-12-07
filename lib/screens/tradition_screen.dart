@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
 import '../models/tradition.dart';
+import '../widgets/form_page.dart';
 
-/// Picks whose teachings Within shows. Seen once on first launch, and again
-/// whenever someone changes it from their account.
+/// Picks whose teachings Within shows: one tradition, several, or all of
+/// them, which then take turns day by day. Seen right after signing in, and
+/// again whenever someone changes it from their account.
 class TraditionScreen extends StatefulWidget {
   const TraditionScreen({
     super.key,
@@ -14,12 +16,12 @@ class TraditionScreen extends StatefulWidget {
     this.canCancel = false,
   });
 
-  /// Saves the choice. The screen shows a spinner on that tradition until it
-  /// completes.
-  final Future<void> Function(Tradition tradition) onChosen;
+  /// Saves the choice, in `Tradition` order. The button shows a spinner
+  /// until it completes.
+  final Future<void> Function(List<Tradition> traditions) onChosen;
 
-  /// Marked as chosen; null on first launch.
-  final Tradition? current;
+  /// Ticked to start with; null on first launch.
+  final List<Tradition>? current;
 
   /// When changing an earlier choice, offers a way back without changing it.
   final bool canCancel;
@@ -29,15 +31,36 @@ class TraditionScreen extends StatefulWidget {
 }
 
 class _TraditionScreenState extends State<TraditionScreen> {
-  Tradition? _saving;
+  late final Set<Tradition> _chosen = {...?widget.current};
+  bool _saving = false;
 
-  Future<void> _choose(Tradition tradition) async {
-    if (_saving != null) return;
-    setState(() => _saving = tradition);
+  bool get _all => _chosen.length == Tradition.values.length;
+
+  void _toggle(Tradition tradition) {
+    if (_saving) return;
+    setState(() {
+      if (!_chosen.remove(tradition)) _chosen.add(tradition);
+    });
+  }
+
+  void _toggleAll() {
+    if (_saving) return;
+    setState(() {
+      if (_all) {
+        _chosen.clear();
+      } else {
+        _chosen.addAll(Tradition.values);
+      }
+    });
+  }
+
+  Future<void> _save() async {
+    if (_saving || _chosen.isEmpty) return;
+    setState(() => _saving = true);
     try {
-      await widget.onChosen(tradition);
+      await widget.onChosen(Tradition.inOrder(_chosen));
     } finally {
-      if (mounted) setState(() => _saving = null);
+      if (mounted) setState(() => _saving = false);
     }
   }
 
@@ -45,54 +68,84 @@ class _TraditionScreenState extends State<TraditionScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(28, 12, 28, 32),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(
-              height: 44,
-              child: widget.canCancel
-                  ? Align(
-                      alignment: Alignment.centerLeft,
-                      child: CupertinoButton(
-                        padding: EdgeInsets.zero,
-                        onPressed: () => Navigator.of(context).pop(),
-                        child: const Text(
-                          'Cancel',
-                          style: TextStyle(color: WithinColors.sage),
-                        ),
-                      ),
-                    )
-                  : null,
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Choose your teachings',
-              style: TextStyle(
-                fontFamily: WithinTheme.serif,
-                fontSize: 30,
-                color: WithinColors.paper,
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(28, 12, 28, 24),
+                children: [
+                  SizedBox(
+                    height: 44,
+                    child: widget.canCancel
+                        ? Align(
+                            alignment: Alignment.centerLeft,
+                            child: CupertinoButton(
+                              padding: EdgeInsets.zero,
+                              onPressed: _saving
+                                  ? null
+                                  : () => Navigator.of(context).pop(),
+                              child: const Text(
+                                'Cancel',
+                                style: TextStyle(color: WithinColors.sage),
+                              ),
+                            ),
+                          )
+                        : null,
+                  ),
+                  const SizedBox(height: 20),
+                  const Text(
+                    'Choose your teachings',
+                    style: TextStyle(
+                      fontFamily: WithinTheme.serif,
+                      fontSize: 30,
+                      color: WithinColors.paper,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Pick one or more. With more than one, each day’s '
+                    'teaching comes from the next in turn. You can change '
+                    'this anytime from your account.',
+                    style: TextStyle(
+                      fontSize: 15,
+                      height: 1.4,
+                      color: WithinColors.paper.withValues(alpha: 0.6),
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+                  _Option(
+                    title: 'All traditions',
+                    subtitle: 'A different one each day',
+                    selected: _all,
+                    onTap: _toggleAll,
+                  ),
+                  const SizedBox(height: 12),
+                  for (final tradition in Tradition.values) ...[
+                    _Option(
+                      title: tradition.name,
+                      subtitle: tradition.source,
+                      example: tradition.example,
+                      selected: _chosen.contains(tradition),
+                      onTap: () => _toggle(tradition),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                ],
               ),
             ),
-            const SizedBox(height: 10),
-            Text(
-              'A short passage each day, in the app and on your widget. '
-              'You can change this anytime from your account.',
-              style: TextStyle(
-                fontSize: 15,
-                height: 1.4,
-                color: WithinColors.paper.withValues(alpha: 0.6),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(28, 8, 28, 16),
+              child: SubmitButton(
+                label: _chosen.isEmpty
+                    ? 'Choose at least one'
+                    : widget.canCancel
+                    ? 'Save'
+                    : 'Continue',
+                loading: _saving,
+                onPressed: _save,
               ),
             ),
-            const SizedBox(height: 28),
-            for (final tradition in Tradition.values) ...[
-              _TraditionOption(
-                tradition: tradition,
-                selected: tradition == widget.current,
-                saving: tradition == _saving,
-                onTap: () => _choose(tradition),
-              ),
-              const SizedBox(height: 12),
-            ],
           ],
         ),
       ),
@@ -100,17 +153,19 @@ class _TraditionScreenState extends State<TraditionScreen> {
   }
 }
 
-class _TraditionOption extends StatelessWidget {
-  const _TraditionOption({
-    required this.tradition,
+class _Option extends StatelessWidget {
+  const _Option({
+    required this.title,
+    required this.subtitle,
     required this.selected,
-    required this.saving,
     required this.onTap,
+    this.example,
   });
 
-  final Tradition tradition;
+  final String title;
+  final String subtitle;
+  final String? example;
   final bool selected;
-  final bool saving;
   final VoidCallback onTap;
 
   @override
@@ -138,7 +193,7 @@ class _TraditionOption extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      tradition.name,
+                      title,
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w500,
@@ -147,38 +202,36 @@ class _TraditionOption extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      tradition.source,
+                      subtitle,
                       style: const TextStyle(
                         fontSize: 13,
                         color: WithinColors.sage,
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    Text(
-                      '“${tradition.example}”',
-                      style: TextStyle(
-                        fontFamily: WithinTheme.serif,
-                        fontSize: 15,
-                        height: 1.4,
-                        color: WithinColors.paper.withValues(alpha: 0.75),
+                    if (example != null) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        '“$example”',
+                        style: TextStyle(
+                          fontFamily: WithinTheme.serif,
+                          fontSize: 15,
+                          height: 1.4,
+                          color: WithinColors.paper.withValues(alpha: 0.75),
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),
               const SizedBox(width: 12),
-              SizedBox(
-                width: 22,
-                height: 22,
-                child: saving
-                    ? const CupertinoActivityIndicator()
-                    : selected
-                    ? const Icon(
-                        CupertinoIcons.checkmark_alt,
-                        color: WithinColors.sage,
-                        size: 22,
-                      )
-                    : null,
+              Icon(
+                selected
+                    ? CupertinoIcons.checkmark_circle_fill
+                    : CupertinoIcons.circle,
+                color: selected
+                    ? WithinColors.sage
+                    : WithinColors.paper.withValues(alpha: 0.3),
+                size: 24,
               ),
             ],
           ),

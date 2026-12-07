@@ -25,24 +25,26 @@ class WithinApp extends StatefulWidget {
     required this.authService,
     required this.friendsService,
     required this.notesService,
-    this.tradition = Tradition.buddhism,
+    this.traditions = const [Tradition.buddhism],
     this.loadTeachings = _loadTeachings,
     this.pushService,
     this.links = const Stream.empty(),
     this.clock = DateTime.now,
   });
 
-  /// The teachings of [tradition], loaded at launch.
+  /// The teachings of [traditions], loaded at launch.
   final TeachingService teachingService;
 
-  /// The tradition chosen on this phone, or null if none has been yet, in
-  /// which case it's asked for right after signing in.
-  final Tradition? tradition;
+  /// The traditions chosen on this phone, or null if none have been yet, in
+  /// which case it's asked for right after signing in. Signing out forgets
+  /// it, so each person who signs in here chooses their own.
+  final List<Tradition>? traditions;
 
   final PushService? pushService;
 
-  /// Loads another tradition's teachings when someone switches.
-  final Future<TeachingService> Function(Tradition tradition) loadTeachings;
+  /// Loads other traditions' teachings when someone switches.
+  final Future<TeachingService> Function(List<Tradition> traditions)
+  loadTeachings;
 
   final WidgetService widgetService;
   final AuthService authService;
@@ -56,8 +58,8 @@ class WithinApp extends StatefulWidget {
   @override
   State<WithinApp> createState() => _WithinAppState();
 
-  static Future<TeachingService> _loadTeachings(Tradition tradition) =>
-      TeachingService.load(tradition: tradition);
+  static Future<TeachingService> _loadTeachings(List<Tradition> traditions) =>
+      TeachingService.load(traditions: traditions);
 }
 
 class _WithinAppState extends State<WithinApp> {
@@ -76,16 +78,16 @@ class _WithinAppState extends State<WithinApp> {
   /// From an invite link, waiting for the user to log in.
   String? _pendingInvite;
 
-  late Tradition? _tradition = widget.tradition;
+  late List<Tradition>? _traditions = widget.traditions;
   late TeachingService _teachings = widget.teachingService;
 
-  /// Switches the app and widget to [tradition]'s teachings.
-  Future<void> _chooseTradition(Tradition tradition) async {
-    final teachings = await widget.loadTeachings(tradition);
-    await widget.widgetService.setTradition(tradition);
+  /// Switches the app and widget to [traditions]' teachings.
+  Future<void> _chooseTraditions(List<Tradition> traditions) async {
+    final teachings = await widget.loadTeachings(traditions);
+    await widget.widgetService.setTraditions(traditions);
     if (!mounted) return;
     setState(() {
-      _tradition = tradition;
+      _traditions = traditions;
       _teachings = teachings;
     });
   }
@@ -101,6 +103,11 @@ class _WithinAppState extends State<WithinApp> {
         _navigator.currentState?.popUntil((r) => r.isFirst);
         // And the widget would keep showing the last account's notes.
         widget.widgetService.disconnect();
+        // Whoever signs in next chooses their own teachings.
+        if (_traditions != null) {
+          widget.widgetService.forgetTraditions();
+          setState(() => _traditions = null);
+        }
       } else {
         _acceptPendingInvite();
       }
@@ -180,7 +187,7 @@ class _WithinAppState extends State<WithinApp> {
           // screens to their content; make them fill the window instead.
           layoutBuilder: (current, previous) =>
               Stack(fit: StackFit.expand, children: [...previous, ?current]),
-          child: switch (_tradition) {
+          child: switch (_traditions) {
             _ when _needsAuth => AuthScreen(
               key: const ValueKey('auth'),
               authService: widget.authService,
@@ -194,13 +201,13 @@ class _WithinAppState extends State<WithinApp> {
             // to show before going home.
             null => TraditionScreen(
               key: const ValueKey('tradition'),
-              onChosen: _chooseTradition,
+              onChosen: _chooseTraditions,
             ),
-            final Tradition tradition => HomeScreen(
+            final List<Tradition> traditions => HomeScreen(
               key: const ValueKey('home'),
               teachingService: _teachings,
-              tradition: tradition,
-              onChangeTradition: _chooseTradition,
+              traditions: traditions,
+              onChangeTraditions: _chooseTraditions,
               pushService: widget.pushService,
               widgetService: widget.widgetService,
               authService: widget.authService,
