@@ -121,7 +121,7 @@ class _FakeWidgetService extends WidgetService {
   Future<void> saveQuotes(String owner, MyQuotes quotes) async {}
 
   @override
-  Future<void> deleteQuotes(String owner) async {}
+  Future<void> forgetAccount(String owner) async {}
 
   String? key;
   String? userId;

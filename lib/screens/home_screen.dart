@@ -481,9 +481,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
     // Deleting the account revokes the widget's key too.
     await widget.widgetService.disconnect();
-    // And their quotes go with it.
+    // And what's kept on this phone for them: their quotes and choices.
     if (widget.authService.userId case final userId?) {
-      await widget.widgetService.deleteQuotes(userId);
+      await widget.widgetService.forgetAccount(userId);
     }
     // Like signing out, the app swaps to the log in screen once this lands.
     try {

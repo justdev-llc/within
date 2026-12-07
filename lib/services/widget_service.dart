@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:home_widget/home_widget.dart';
 
@@ -37,6 +38,10 @@ class WidgetService {
   /// Must match `TeachingTimelineProvider.swift`.
   static const _traditionKey = 'tradition';
 
+  /// This phone's shuffle of the teachings; must match
+  /// `TeachingTimelineProvider.swift`.
+  static const _seedKey = 'shuffleSeed';
+
   /// The signed-in person's quotes, which the widget reads; must match
   /// `TeachingTimelineProvider.swift`. Each person's are also kept under
   /// `myQuotes:<owner>`, so signing out hides them without losing them.
@@ -59,6 +64,23 @@ class WidgetService {
     }
   }
 
+  /// This phone's own random number for shuffling the teachings (see
+  /// `TeachingService`), made the first time it's asked for. It never
+  /// leaves the phone. 0 (no shuffle) if it can't be saved.
+  Future<int> shuffleSeed() async {
+    try {
+      final saved = int.tryParse(
+        await HomeWidget.getWidgetData<String>(_seedKey) ?? '',
+      );
+      if (saved != null && saved > 0) return saved;
+      final seed = Random.secure().nextInt(0xFFFFFFFF) + 1;
+      await HomeWidget.saveWidgetData<String>(_seedKey, '$seed');
+      return seed;
+    } on Exception {
+      return 0;
+    }
+  }
+
   /// The traditions chosen on this phone, or null if none have been yet.
   /// They're kept with the widget's data so the app and widget always agree.
   Future<List<Tradition>?> traditions() async {
@@ -71,13 +93,32 @@ class WidgetService {
     }
   }
 
-  /// Switches the app and widget to [traditions]' teachings.
-  Future<void> setTraditions(List<Tradition> traditions) =>
-      _save({_traditionKey: Tradition.saveList(traditions)});
+  /// Switches the app and widget to [traditions]' teachings, remembering
+  /// them for [owner] so they come back when that person signs in again.
+  Future<void> setTraditions(List<Tradition> traditions, {String? owner}) {
+    final saved = Tradition.saveList(traditions);
+    return _save({
+      _traditionKey: saved,
+      if (owner != null) _traditionKeyFor(owner): saved,
+    });
+  }
 
-  /// Forgets the choice when someone signs out, so whoever signs in next is
-  /// asked, and takes their quotes off the widget. The widget goes back to
-  /// Buddhism's teachings meanwhile.
+  /// What [owner] last chose on this phone, or null if they never have.
+  Future<List<Tradition>?> savedTraditions(String owner) async {
+    try {
+      return Tradition.parseList(
+        await HomeWidget.getWidgetData<String>(_traditionKeyFor(owner)),
+      );
+    } on Exception {
+      return null;
+    }
+  }
+
+  static String _traditionKeyFor(String owner) => '$_traditionKey:$owner';
+
+  /// Takes the signed-out person's choice and quotes off the app and widget
+  /// (both stay remembered for when they sign in again), so whoever signs in
+  /// next sees their own. The widget shows Buddhism's teachings meanwhile.
   Future<void> forgetTraditions() =>
       _save({_traditionKey: null, _quotesKey: null});
 
@@ -98,9 +139,13 @@ class WidgetService {
     return _save({_quotesKeyFor(owner): saved, _quotesKey: saved});
   }
 
-  /// Deletes [owner]'s quotes for good, as when they delete their account.
-  Future<void> deleteQuotes(String owner) =>
-      _save({_quotesKeyFor(owner): null, _quotesKey: null});
+  /// Deletes everything kept on this phone for [owner], as when they delete
+  /// their account: their quotes and their choice of teachings.
+  Future<void> forgetAccount(String owner) => _save({
+    _quotesKeyFor(owner): null,
+    _quotesKey: null,
+    _traditionKeyFor(owner): null,
+  });
 
   /// The widget key saved for [userId], or null if the widget isn't set up
   /// for them (never connected, or someone else was signed in).

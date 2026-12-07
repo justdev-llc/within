@@ -19,9 +19,17 @@ import '../models/tradition.dart';
 /// With one tradition that's simply dayNumber mod teachings.length. "My
 /// quotes" counts as a tradition (if there are any), and a pinned quote
 /// replaces the rotation altogether.
+///
+/// So that different people see different teachings each day, each phone
+/// has its own random [seed] (see `WidgetService.shuffleSeed`). It shuffles
+/// each library (see [Shuffle]) and shifts the day:
+///
+///   dayNumber += seed mod 1000
+///
+/// Seed 0 leaves libraries sorted and days unshifted.
 class TeachingService {
-  TeachingService(List<Teaching> teachings, {Teaching? pinned})
-    : this._([teachings], pinned: pinned);
+  TeachingService(List<Teaching> teachings, {Teaching? pinned, int seed = 0})
+    : this._([teachings], pinned: pinned, seed: seed);
 
   /// Takes turns between [services]' teachings, one each day.
   TeachingService.mix(List<TeachingService> services, {Teaching? pinned})
@@ -29,13 +37,19 @@ class TeachingService {
         for (final service in services) ...service._libraries,
       ], pinned: pinned);
 
-  TeachingService._(List<List<Teaching>> libraries, {this.pinned})
-    : _libraries = List.unmodifiable([
-        for (final library in libraries)
-          List<Teaching>.unmodifiable(
-            [...library]..sort((a, b) => a.id.compareTo(b.id)),
-          ),
-      ]) {
+  TeachingService._(
+    List<List<Teaching>> libraries, {
+    this.pinned,
+    this.seed = 0,
+  }) : _libraries = List.unmodifiable([
+         for (final library in libraries)
+           List<Teaching>.unmodifiable(
+             Shuffle.library(
+               [...library]..sort((a, b) => a.id.compareTo(b.id)),
+               seed,
+             ),
+           ),
+       ]) {
     if (_libraries.isEmpty || _libraries.any((l) => l.isEmpty)) {
       throw StateError('Teaching library is empty');
     }
@@ -49,6 +63,9 @@ class TeachingService {
   /// Shown every day instead of the rotation, until unpinned.
   final Teaching? pinned;
 
+  /// This phone's shuffle; 0 for none.
+  final int seed;
+
   /// Every teaching, each tradition's sorted by id.
   late final List<Teaching> teachings;
 
@@ -58,6 +75,7 @@ class TeachingService {
   static Future<TeachingService> load({
     List<Tradition> traditions = const [Tradition.buddhism],
     MyQuotes quotes = const MyQuotes(),
+    int seed = 0,
     AssetBundle? bundle,
   }) async {
     Future<List<Teaching>> book(Tradition tradition) async =>
@@ -78,6 +96,7 @@ class TeachingService {
     return TeachingService._(
       libraries,
       pinned: quotes.pinned?.toTeaching(pinned: true),
+      seed: seed,
     );
   }
 
@@ -100,12 +119,56 @@ class TeachingService {
   Teaching forDate([DateTime? date]) {
     if (pinned case final pinned?) return pinned;
     final local = (date ?? DateTime.now()).toLocal();
-    final day = dayNumber(local);
+    final day = dayNumber(local) + seed % 1000;
     final count = _libraries.length;
     // Dart's % is Euclidean, and subtracting it first makes ~/ round down,
     // so dates before the epoch still map to valid indexes.
     final library = _libraries[day % count];
     final round = (day - day % count) ~/ count;
     return library[round % library.length];
+  }
+}
+
+/// Shuffles a library the same way on every launch for a given seed, and the
+/// same way as `Shuffle` in `TeachingStore.swift`: 32-bit arithmetic only,
+/// so both platforms get identical results.
+abstract final class Shuffle {
+  static const _mask = 0xFFFFFFFF;
+
+  /// [library] (one tradition's, sorted by id) in this phone's order. Each
+  /// tradition gets its own order, mixed from [seed] and its name.
+  static List<T> library<T extends Teaching>(List<T> library, int seed) {
+    if (seed == 0 || library.length < 2) return library;
+    return shuffle(library, (seed ^ fnv1a(library.first.tradition)) & _mask);
+  }
+
+  /// FNV-1a, 32-bit, over [text]'s UTF-8 bytes.
+  static int fnv1a(String text) {
+    var hash = 0x811C9DC5;
+    for (final byte in utf8.encode(text)) {
+      hash = ((hash ^ byte) * 0x01000193) & _mask;
+    }
+    return hash;
+  }
+
+  /// Fisher–Yates, drawing from xorshift32 seeded with [seed].
+  static List<T> shuffle<T>(List<T> items, int seed) {
+    var state = seed & _mask;
+    if (state == 0) state = 0x9E3779B9;
+    int next() {
+      state ^= (state << 13) & _mask;
+      state ^= state >> 17;
+      state ^= (state << 5) & _mask;
+      return state;
+    }
+
+    final out = [...items];
+    for (var i = out.length - 1; i > 0; i--) {
+      final j = next() % (i + 1);
+      final swap = out[i];
+      out[i] = out[j];
+      out[j] = swap;
+    }
+    return out;
   }
 }

@@ -49,9 +49,12 @@ Future<void> main() async {
   final quotes = authService.isAvailable && !authService.isSignedIn
       ? const MyQuotes()
       : await widgetService.quotes(authService.userId ?? 'local');
+  // So this phone's teachings come in its own order, not everyone's.
+  final seed = await widgetService.shuffleSeed();
   final teachingService = await TeachingService.load(
     traditions: traditions ?? const [Tradition.buddhism],
     quotes: quotes,
+    seed: seed,
   );
 
   runApp(
@@ -59,6 +62,11 @@ Future<void> main() async {
       teachingService: teachingService,
       traditions: traditions,
       quotes: quotes,
+      loadTeachings: (traditions, quotes) => TeachingService.load(
+        traditions: traditions,
+        quotes: quotes,
+        seed: seed,
+      ),
       widgetService: widgetService,
       authService: authService,
       friendsService: FriendsService(supabase),

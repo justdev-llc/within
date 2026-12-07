@@ -67,19 +67,27 @@ struct MyQuotes: Decodable {
 ///
 /// "My quotes" counts as a tradition when there are any, and a pinned quote
 /// replaces the rotation altogether.
+///
+/// Each phone's random `seed` shuffles every library (see `Shuffle`) and
+/// shifts the day by seed mod 1000, so different people see different
+/// teachings; seed 0 does neither.
 struct TeachingStore {
     let libraries: [[Teaching]]
 
     /// Shown every day instead of the rotation, until unpinned.
     let pinned: Teaching?
 
+    /// This phone's shuffle; 0 for none.
+    let seed: UInt32
+
     init(teachings: [Teaching]) {
         self.init(libraries: [teachings])
     }
 
-    init(libraries: [[Teaching]], pinned: Teaching? = nil) {
-        self.libraries = libraries.map { $0.sorted { $0.id < $1.id } }
+    init(libraries: [[Teaching]], pinned: Teaching? = nil, seed: UInt32 = 0) {
+        self.libraries = libraries.map { Shuffle.library($0.sorted { $0.id < $1.id }, seed: seed) }
         self.pinned = pinned
+        self.seed = seed
     }
 
     /// The app's order for traditions; must match the `Tradition` enum.
@@ -94,7 +102,7 @@ struct TeachingStore {
     /// with [quotes] as "mine". Unknown ids are skipped, as is "mine" without
     /// any quotes; if that leaves nothing, Buddhism's are used, as in the app.
     static func load(
-        traditions: [String], quotes: MyQuotes? = nil, bundle: Bundle = .main
+        traditions: [String], quotes: MyQuotes? = nil, seed: UInt32 = 0, bundle: Bundle = .main
     ) -> TeachingStore? {
         func book(_ id: String) -> [Teaching]? {
             guard
@@ -115,7 +123,7 @@ struct TeachingStore {
         if libraries.isEmpty, let buddhism = book("buddhism") { libraries = [buddhism] }
         let pinned = quotes?.pinnedTeaching
         if libraries.isEmpty && pinned == nil { return nil }
-        return TeachingStore(libraries: libraries, pinned: pinned)
+        return TeachingStore(libraries: libraries, pinned: pinned, seed: seed)
     }
 
     /// The user's local calendar, forced to Gregorian so the date components
@@ -144,7 +152,7 @@ struct TeachingStore {
 
     func teaching(for date: Date, calendar: Calendar = localCalendar) -> Teaching {
         if let pinned { return pinned }
-        let day = Self.dayNumber(for: date, calendar: calendar)
+        let day = Self.dayNumber(for: date, calendar: calendar) + Int(seed % 1000)
         let count = libraries.count
         // Swift's % keeps the sign, so normalise for dates before the epoch;
         // subtracting the remainder first makes the division round down.
@@ -152,5 +160,41 @@ struct TeachingStore {
         let library = libraries[turn]
         let round = (day - turn) / count
         return library[((round % library.count) + library.count) % library.count]
+    }
+}
+
+/// Mirror of `Shuffle` in `lib/services/teaching_service.dart`; must give
+/// identical results, so it sticks to 32-bit wrapping arithmetic.
+enum Shuffle {
+    /// `library` (one tradition's, sorted by id) in this phone's order.
+    static func library(_ library: [Teaching], seed: UInt32) -> [Teaching] {
+        guard seed != 0, library.count > 1 else { return library }
+        return shuffle(library, seed: seed ^ fnv1a(library[0].tradition))
+    }
+
+    /// FNV-1a, 32-bit, over `text`'s UTF-8 bytes.
+    static func fnv1a(_ text: String) -> UInt32 {
+        var hash: UInt32 = 0x811C9DC5
+        for byte in text.utf8 { hash = (hash ^ UInt32(byte)) &* 0x01000193 }
+        return hash
+    }
+
+    /// Fisher–Yates, drawing from xorshift32 seeded with `seed`.
+    static func shuffle<T>(_ items: [T], seed: UInt32) -> [T] {
+        var state = seed == 0 ? 0x9E3779B9 : seed
+        func next() -> UInt32 {
+            state ^= state << 13
+            state ^= state >> 17
+            state ^= state << 5
+            return state
+        }
+        var out = items
+        var i = out.count - 1
+        while i > 0 {
+            let j = Int(next() % UInt32(i + 1))
+            out.swapAt(i, j)
+            i -= 1
+        }
+        return out
     }
 }

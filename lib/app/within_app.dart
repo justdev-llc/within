@@ -94,16 +94,21 @@ class _WithinAppState extends State<WithinApp> {
 
   late MyQuotes _quotes = widget.quotes;
 
-  /// Whose quotes [_quotes] are; null while nobody's are loaded.
-  late String? _quotesOwner = _needsAuth ? null : _owner;
+  /// Whose choices and quotes are showing; null while signed out.
+  late String? _shownOwner = _needsAuth ? null : _owner;
 
-  /// Quotes are kept per account, or for the phone without accounts.
+  /// While bringing back what someone chose last time they were signed in
+  /// here, so the question doesn't flash up meanwhile.
+  bool _restoring = false;
+
+  /// Choices and quotes are kept per account, or for the phone without
+  /// accounts.
   String get _owner => widget.authService.userId ?? 'local';
 
   /// Switches the app and widget to [traditions]' teachings.
   Future<void> _chooseTraditions(List<Tradition> traditions) async {
     final teachings = await widget.loadTeachings(traditions, _quotes);
-    await widget.widgetService.setTraditions(traditions);
+    await widget.widgetService.setTraditions(traditions, owner: _owner);
     if (!mounted) return;
     setState(() {
       _traditions = traditions;
@@ -129,21 +134,48 @@ class _WithinAppState extends State<WithinApp> {
     });
   }
 
-  /// Someone signed in: bring back the quotes they saved on this phone.
-  Future<void> _loadQuotes() async {
+  /// Someone signed in: bring back the teachings they chose and the quotes
+  /// they added last time they were signed in on this phone. Only someone
+  /// who has never chosen here is asked.
+  Future<void> _restoreAccount() async {
     final owner = _owner;
-    if (owner == _quotesOwner) return;
-    _quotesOwner = owner;
-    final quotes = await widget.widgetService.quotes(owner);
-    if (_quotesOwner != owner) return;
-    // Show them on the widget too (signing out took them off).
-    if (!quotes.isEmpty) await widget.widgetService.saveQuotes(owner, quotes);
-    await _useQuotes(quotes);
+    if (owner == _shownOwner) return;
+    _shownOwner = owner;
+    setState(() => _restoring = true);
+    try {
+      final widgets = widget.widgetService;
+      final quotes = await widgets.quotes(owner);
+      final traditions = _traditions ?? await widgets.savedTraditions(owner);
+      if (_shownOwner != owner) return;
+      // Show them on the widget too (signing out took them off).
+      if (!quotes.isEmpty) await widgets.saveQuotes(owner, quotes);
+      if (traditions != null) {
+        await widgets.setTraditions(traditions, owner: owner);
+      }
+      final teachings = traditions == null
+          ? null
+          : await widget.loadTeachings(traditions, quotes);
+      if (!mounted || _shownOwner != owner) return;
+      setState(() {
+        _quotes = quotes;
+        if (teachings != null) {
+          _traditions = traditions;
+          _teachings = teachings;
+        }
+      });
+    } finally {
+      if (mounted) setState(() => _restoring = false);
+    }
   }
 
   @override
   void initState() {
     super.initState();
+    // Remember the choice for this account, for when they sign in again
+    // (choices made before 1.0.1+8 were only kept for the phone).
+    if (_traditions case final traditions? when !_needsAuth) {
+      widget.widgetService.setTraditions(traditions, owner: _owner);
+    }
     _authSubscription = _authChanges.listen((_) {
       if (_needsAuth) {
         // Signing out (or the session ending) swaps home for the log in
@@ -152,18 +184,18 @@ class _WithinAppState extends State<WithinApp> {
         _navigator.currentState?.popUntil((r) => r.isFirst);
         // And the widget would keep showing the last account's notes.
         widget.widgetService.disconnect();
-        // Whoever signs in next chooses their own teachings, and sees only
-        // their own quotes.
-        if (_traditions != null || _quotesOwner != null) {
+        // Whoever signs in next sees their own teachings and quotes (this
+        // person's are remembered for when they're back).
+        if (_traditions != null || _shownOwner != null) {
           widget.widgetService.forgetTraditions();
-          _quotesOwner = null;
+          _shownOwner = null;
           setState(() {
             _traditions = null;
             _quotes = const MyQuotes();
           });
         }
       } else {
-        _loadQuotes();
+        _restoreAccount();
         _acceptPendingInvite();
       }
     });
@@ -252,6 +284,8 @@ class _WithinAppState extends State<WithinApp> {
               key: const ValueKey('name'),
               authService: widget.authService,
             ),
+            // Just signed in: looking up what they chose here before.
+            null when _restoring => const Scaffold(key: ValueKey('restoring')),
             // Just signed up (or in, on a new phone): choose whose teachings
             // to show before going home.
             null => TraditionScreen(

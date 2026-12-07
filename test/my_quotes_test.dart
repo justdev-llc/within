@@ -27,8 +27,10 @@ class _FakeWidgetService extends WidgetService {
       saved[owner] = quotes;
 
   @override
-  Future<void> setTraditions(List<Tradition> traditions) async =>
-      traditionsSaved = traditions;
+  Future<void> setTraditions(
+    List<Tradition> traditions, {
+    String? owner,
+  }) async => traditionsSaved = traditions;
 
   @override
   Future<String?> disconnect() async => null;
@@ -170,8 +172,14 @@ void main() {
       await tap(tester, 'Save');
       expect(find.text('Write a quote.'), findsOneWidget);
 
-      await tester.enterText(find.byType(CupertinoTextField).at(0), 'Breathe in.');
-      await tester.enterText(find.byType(CupertinoTextField).at(1), 'Thich Nhat Hanh');
+      await tester.enterText(
+        find.byType(CupertinoTextField).at(0),
+        'Breathe in.',
+      );
+      await tester.enterText(
+        find.byType(CupertinoTextField).at(1),
+        'Thich Nhat Hanh',
+      );
       await tap(tester, 'Save');
 
       expect(find.text('Breathe in.'), findsOneWidget);
@@ -184,7 +192,10 @@ void main() {
 
       await tap(tester, 'Begin anywhere.');
       await tap(tester, 'Edit');
-      await tester.enterText(find.byType(CupertinoTextField).at(0), 'Begin now.');
+      await tester.enterText(
+        find.byType(CupertinoTextField).at(0),
+        'Begin now.',
+      );
       await tap(tester, 'Save');
 
       expect(find.text('Begin now.'), findsOneWidget);

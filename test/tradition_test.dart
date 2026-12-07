@@ -21,7 +21,7 @@ class _FakeWidgetService extends WidgetService {
   Future<void> saveQuotes(String owner, MyQuotes quotes) async {}
 
   @override
-  Future<void> deleteQuotes(String owner) async {}
+  Future<void> forgetAccount(String owner) async {}
 
   List<Tradition>? saved;
 
@@ -29,8 +29,10 @@ class _FakeWidgetService extends WidgetService {
   Future<List<Tradition>?> traditions() async => saved;
 
   @override
-  Future<void> setTraditions(List<Tradition> traditions) async =>
-      saved = traditions;
+  Future<void> setTraditions(
+    List<Tradition> traditions, {
+    String? owner,
+  }) async => saved = traditions;
 
   @override
   Future<String?> disconnect() async => null;

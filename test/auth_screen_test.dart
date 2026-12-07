@@ -28,13 +28,24 @@ class _FakeWidgetService extends WidgetService {
   Future<void> saveQuotes(String owner, MyQuotes quotes) async {}
 
   @override
-  Future<void> deleteQuotes(String owner) async {}
+  Future<void> forgetAccount(String owner) async {}
 
   @override
   Future<String?> disconnect() async => null;
 
+  /// Each account's choice, as remembered on the phone.
+  final chosen = <String, List<Tradition>>{};
+
   @override
-  Future<void> setTraditions(List<Tradition> traditions) async {}
+  Future<void> setTraditions(
+    List<Tradition> traditions, {
+    String? owner,
+  }) async {
+    if (owner != null) chosen[owner] = traditions;
+  }
+
+  @override
+  Future<List<Tradition>?> savedTraditions(String owner) async => chosen[owner];
 
   int forgotten = 0;
 
@@ -67,6 +78,12 @@ class _FakeAuthService extends AuthService {
 
   @override
   bool get isSignedIn => signedIn;
+
+  /// Whose account signs in.
+  String user = 'sam';
+
+  @override
+  String? get userId => signedIn ? user : null;
 
   @override
   Stream<AuthState> get authChanges => _changes.stream;
@@ -176,13 +193,14 @@ void main() {
     FriendsService? friends,
     Stream<Uri> links = const Stream.empty(),
     List<Tradition>? traditions = const [Tradition.buddhism],
+    _FakeWidgetService? widgets,
   }) async {
     await tester.pumpWidget(
       WithinApp(
         teachingService: teachings,
         traditions: traditions,
         loadTeachings: (_, _) async => teachings,
-        widgetService: _FakeWidgetService(),
+        widgetService: widgets ?? _FakeWidgetService(),
         authService: auth,
         friendsService: friends ?? FriendsService(null),
         notesService: NotesService(null),
@@ -550,15 +568,62 @@ void main() {
     testWidgets('the next person to sign in chooses their teachings', (
       tester,
     ) async {
-      await launch(tester, _FakeAuthService(signedIn: true));
+      final auth = _FakeAuthService(signedIn: true);
+      await launch(tester, auth);
+
+      await tester.tap(find.byIcon(CupertinoIcons.person_crop_circle));
+      await tester.pumpAndSettle();
+      await tapAndSettle(tester, 'Sign out');
+      auth.user = 'alex';
+      await tapAndSettle(tester, 'Continue with Apple');
+
+      expect(find.byType(TraditionScreen), findsOneWidget);
+      expect(find.byType(HomeScreen), findsNothing);
+    });
+
+    testWidgets('signing back in brings back my teachings', (tester) async {
+      final widgets = _FakeWidgetService();
+      await launch(
+        tester,
+        _FakeAuthService(signedIn: true),
+        traditions: [Tradition.islam],
+        widgets: widgets,
+      );
+      // Remembered for this account at launch.
+      expect(widgets.chosen['sam'], [Tradition.islam]);
 
       await tester.tap(find.byIcon(CupertinoIcons.person_crop_circle));
       await tester.pumpAndSettle();
       await tapAndSettle(tester, 'Sign out');
       await tapAndSettle(tester, 'Continue with Apple');
 
-      expect(find.byType(TraditionScreen), findsOneWidget);
-      expect(find.byType(HomeScreen), findsNothing);
+      expect(find.byType(TraditionScreen), findsNothing);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(tester.widget<HomeScreen>(find.byType(HomeScreen)).traditions, [
+        Tradition.islam,
+      ]);
+    });
+
+    testWidgets('each account gets back its own teachings', (tester) async {
+      final auth = _FakeAuthService(signedIn: true);
+      final widgets = _FakeWidgetService()
+        ..chosen['alex'] = [Tradition.hinduism];
+      await launch(
+        tester,
+        auth,
+        traditions: [Tradition.islam],
+        widgets: widgets,
+      );
+
+      await tester.tap(find.byIcon(CupertinoIcons.person_crop_circle));
+      await tester.pumpAndSettle();
+      await tapAndSettle(tester, 'Sign out');
+      auth.user = 'alex';
+      await tapAndSettle(tester, 'Continue with Apple');
+
+      expect(tester.widget<HomeScreen>(find.byType(HomeScreen)).traditions, [
+        Tradition.hinduism,
+      ]);
     });
 
     testWidgets('closes screens opened over home', (tester) async {

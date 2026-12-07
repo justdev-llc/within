@@ -25,8 +25,10 @@ void main() {
         File('assets/teachings/${tradition.id}.json').readAsStringSync(),
       );
 
-      test('has a month or more of teachings', () {
-        expect(service.teachings.length, greaterThanOrEqualTo(30));
+      // Most of a year before any repeat (the Gita has fewer verses that
+      // stand alone, so it stops short).
+      test('has most of a year of teachings', () {
+        expect(service.teachings.length, greaterThanOrEqualTo(250));
       });
 
       test('ids are unique and zero-padded so sorting is stable', () {
@@ -49,6 +51,7 @@ void main() {
           expect(teaching.tradition, tradition.id);
           expect(teaching.reference, isNotEmpty);
           expect(teaching.text, isNotEmpty);
+          expect(teaching.text.length, lessThanOrEqualTo(280));
           expect(
             teaching.shortText.length,
             lessThanOrEqualTo(maxShortTextLength),
