@@ -164,8 +164,32 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
-    expect(widgets.saved, Tradition.books);
-    expect(find.text(_mix(Tradition.books).forDate(now).text), findsOneWidget);
+    expect(widgets.saved, Tradition.faiths);
+    expect(find.text(_mix(Tradition.faiths).forDate(now).text), findsOneWidget);
+  });
+
+  testWidgets('motivation can be chosen alongside a faith', (tester) async {
+    await launch(tester);
+
+    await tap(tester, 'Hinduism');
+    await tap(tester, 'Motivation');
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    expect(widgets.saved, [Tradition.hinduism, Tradition.motivation]);
+    final expected = _mix([Tradition.hinduism, Tradition.motivation])
+        .forDate(now);
+    expect(find.text(expected.text), findsOneWidget);
+  });
+
+  testWidgets('all traditions leaves motivation as it was', (tester) async {
+    await launch(tester);
+
+    await tap(tester, 'All traditions');
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    expect(widgets.saved, isNot(contains(Tradition.motivation)));
   });
 
   testWidgets('all traditions unticks every one when all are ticked', (
@@ -232,10 +256,14 @@ void main() {
         ]),
         'Buddhism, Christianity and Islam',
       );
-      expect(Tradition.describe(Tradition.books), 'All traditions');
+      expect(Tradition.describe(Tradition.faiths), 'All traditions');
+      expect(
+        Tradition.describe([...Tradition.faiths, Tradition.motivation]),
+        'All traditions and Motivation',
+      );
       expect(
         Tradition.describe(Tradition.values),
-        'All traditions and My quotes',
+        'All traditions, Motivation and My quotes',
       );
       expect(
         Tradition.describe([Tradition.mine, Tradition.islam]),

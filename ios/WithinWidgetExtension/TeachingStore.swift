@@ -91,7 +91,7 @@ struct TeachingStore {
     }
 
     /// The app's order for traditions; must match the `Tradition` enum.
-    static let traditionOrder = ["buddhism", "christianity", "hinduism", "islam", "mine"]
+    static let traditionOrder = ["buddhism", "christianity", "hinduism", "islam", "motivation", "mine"]
 
     /// Loads the JSON copied into the extension bundle from `assets/teachings/`.
     static func load(tradition: String = "buddhism", bundle: Bundle = .main) -> TeachingStore? {

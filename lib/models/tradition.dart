@@ -27,6 +27,14 @@ enum Tradition {
     example: 'Verily in the remembrance of Allah do hearts find rest!',
   ),
 
+  /// Not a faith: classic, public-domain motivation and practical wisdom.
+  motivation(
+    id: 'motivation',
+    name: 'Motivation',
+    source: 'Great thinkers, from Marcus Aurelius to Helen Keller',
+    example: 'Nothing great was ever achieved without enthusiasm.',
+  ),
+
   /// The person's own quotes (see `MyQuotes`), taking their turn like a
   /// tradition. Last, so adding it doesn't reorder the others.
   mine(id: 'mine', name: 'My quotes', source: 'Your own words', example: '');
@@ -46,8 +54,11 @@ enum Tradition {
   /// A taste of its teachings, shown when choosing.
   final String example;
 
-  /// The traditions with a bundled library: what "All traditions" means.
-  static const books = [buddhism, christianity, hinduism, islam];
+  /// The faiths: what "All traditions" means.
+  static const faiths = [buddhism, christianity, hinduism, islam];
+
+  /// Everything with a bundled library in `assets/teachings/`.
+  static const books = [...faiths, motivation];
 
   bool get isBook => this != mine;
 
@@ -82,14 +93,14 @@ enum Tradition {
       inOrder(traditions).map((t) => t.id).join(',');
 
   /// "Buddhism", "Buddhism and Islam", "All traditions", or e.g.
-  /// "All traditions and My quotes".
+  /// "All traditions, Motivation and My quotes".
   static String describe(Iterable<Tradition> traditions) {
     final chosen = inOrder(traditions);
-    final allBooks = books.every(chosen.contains);
+    final allFaiths = faiths.every(chosen.contains);
     final names = [
-      if (allBooks) 'All traditions',
+      if (allFaiths) 'All traditions',
       for (final t in chosen)
-        if (!allBooks || !t.isBook) t.name,
+        if (!allFaiths || !faiths.contains(t)) t.name,
     ];
     if (names.length <= 1) return names.join();
     return '${names.sublist(0, names.length - 1).join(', ')} and ${names.last}';

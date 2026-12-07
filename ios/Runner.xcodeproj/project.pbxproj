@@ -15,6 +15,7 @@
 		2EF0DA21309040AB00A001F9 /* christianity.json in Resources */ = {isa = PBXBuildFile; fileRef = 2EF0DA22309040AB00A001F9 /* christianity.json */; };
 		2EF0DA23309040AB00A001F9 /* hinduism.json in Resources */ = {isa = PBXBuildFile; fileRef = 2EF0DA24309040AB00A001F9 /* hinduism.json */; };
 		2EF0DA25309040AB00A001F9 /* islam.json in Resources */ = {isa = PBXBuildFile; fileRef = 2EF0DA26309040AB00A001F9 /* islam.json */; };
+		2EF0DA27309040AB00A001F9 /* motivation.json in Resources */ = {isa = PBXBuildFile; fileRef = 2EF0DA28309040AB00A001F9 /* motivation.json */; };
 		2EF0DA11309040AB00A001F9 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 2EF0DA10309040AB00A001F9 /* PrivacyInfo.xcprivacy */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
@@ -77,6 +78,7 @@
 		2EF0DA22309040AB00A001F9 /* christianity.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = christianity.json; path = ../assets/teachings/christianity.json; sourceTree = SOURCE_ROOT; };
 		2EF0DA24309040AB00A001F9 /* hinduism.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = hinduism.json; path = ../assets/teachings/hinduism.json; sourceTree = SOURCE_ROOT; };
 		2EF0DA26309040AB00A001F9 /* islam.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = islam.json; path = ../assets/teachings/islam.json; sourceTree = SOURCE_ROOT; };
+		2EF0DA28309040AB00A001F9 /* motivation.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = motivation.json; path = ../assets/teachings/motivation.json; sourceTree = SOURCE_ROOT; };
 		2EF0DA03309040AB00A001F9 /* Runner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 		2EF0DA10309040AB00A001F9 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
@@ -147,6 +149,7 @@
 				2EF0DA22309040AB00A001F9 /* christianity.json */,
 				2EF0DA24309040AB00A001F9 /* hinduism.json */,
 				2EF0DA26309040AB00A001F9 /* islam.json */,
+				2EF0DA28309040AB00A001F9 /* motivation.json */,
 			);
 			name = Shared;
 			sourceTree = "<group>";
@@ -335,6 +338,7 @@
 				2EF0DA21309040AB00A001F9 /* christianity.json in Resources */,
 				2EF0DA23309040AB00A001F9 /* hinduism.json in Resources */,
 				2EF0DA25309040AB00A001F9 /* islam.json in Resources */,
+				2EF0DA27309040AB00A001F9 /* motivation.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

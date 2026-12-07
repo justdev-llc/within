@@ -17,6 +17,7 @@ void main() {
     Tradition.christianity: 'bible',
     Tradition.hinduism: 'gita',
     Tradition.islam: 'quran',
+    Tradition.motivation: 'motivation',
   };
 
   for (final tradition in Tradition.books) {

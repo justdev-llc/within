@@ -7,7 +7,10 @@ enum ContentType {
   paraphrase('paraphrase'),
 
   /// A quote the person added themselves (see `MyQuote`).
-  personal('personal');
+  personal('personal'),
+
+  /// Someone's own words, quoted from their work (named in `attribution`).
+  quotation('quotation');
 
   const ContentType(this.jsonValue);
 

@@ -15,6 +15,7 @@ class TeachingCard extends StatelessWidget {
     final provenance = switch (teaching.contentType) {
       ContentType.paraphrase => 'Paraphrase',
       ContentType.personal => teaching.attribution ?? 'Added by you',
+      ContentType.quotation => teaching.attribution ?? 'Quotation',
       ContentType.translationExcerpt => teaching.attribution ?? 'Translation',
     };
 

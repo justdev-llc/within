@@ -38,7 +38,7 @@ class _TraditionScreenState extends State<TraditionScreen> {
   late final Set<Tradition> _chosen = {...?widget.current};
   bool _saving = false;
 
-  bool get _all => Tradition.books.every(_chosen.contains);
+  bool get _all => Tradition.faiths.every(_chosen.contains);
 
   void _toggle(Tradition tradition) {
     if (_saving) return;
@@ -51,9 +51,9 @@ class _TraditionScreenState extends State<TraditionScreen> {
     if (_saving) return;
     setState(() {
       if (_all) {
-        _chosen.removeAll(Tradition.books);
+        _chosen.removeAll(Tradition.faiths);
       } else {
-        _chosen.addAll(Tradition.books);
+        _chosen.addAll(Tradition.faiths);
       }
     });
   }
@@ -125,7 +125,7 @@ class _TraditionScreenState extends State<TraditionScreen> {
                     onTap: _toggleAll,
                   ),
                   const SizedBox(height: 12),
-                  for (final tradition in Tradition.books) ...[
+                  for (final tradition in Tradition.faiths) ...[
                     _Option(
                       title: tradition.name,
                       subtitle: tradition.source,
@@ -135,6 +135,14 @@ class _TraditionScreenState extends State<TraditionScreen> {
                     ),
                     const SizedBox(height: 12),
                   ],
+                  const SizedBox(height: 12),
+                  _Option(
+                    title: Tradition.motivation.name,
+                    subtitle: Tradition.motivation.source,
+                    example: Tradition.motivation.example,
+                    selected: _chosen.contains(Tradition.motivation),
+                    onTap: () => _toggle(Tradition.motivation),
+                  ),
                   const SizedBox(height: 12),
                   _Option(
                     title: Tradition.mine.name,

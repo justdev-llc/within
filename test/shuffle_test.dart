@@ -55,12 +55,22 @@ void main() {
     });
 
     test('all traditions, shuffled', () async {
-      expect(await ids(Tradition.books, 4000000000), [
+      expect(await ids(Tradition.faiths, 4000000000), [
         'buddha_053',
         'bible_318',
         'gita_265',
         'gita_269',
         'bible_037',
+      ]);
+    });
+
+    test('motivation mixed with a tradition, shuffled', () async {
+      expect(await ids([Tradition.motivation, Tradition.christianity], 2468), [
+        'bible_044',
+        'motivation_153',
+        'bible_087',
+        'bible_352',
+        'motivation_262',
       ]);
     });
 
