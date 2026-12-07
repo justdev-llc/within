@@ -1,5 +1,6 @@
-/// A tradition whose teachings Within can show. Each has its own library in
-/// `assets/teachings/<id>.json`, which the widget extension bundles too.
+/// A tradition whose teachings Within can show. Each book has its own
+/// library in `assets/teachings/<id>.json`, which the widget extension
+/// bundles too; [mine] is the person's own quotes instead.
 enum Tradition {
   buddhism(
     id: 'buddhism',
@@ -24,7 +25,11 @@ enum Tradition {
     name: 'Islam',
     source: 'The Quran',
     example: 'Verily in the remembrance of Allah do hearts find rest!',
-  );
+  ),
+
+  /// The person's own quotes (see `MyQuotes`), taking their turn like a
+  /// tradition. Last, so adding it doesn't reorder the others.
+  mine(id: 'mine', name: 'My quotes', source: 'Your own words', example: '');
 
   const Tradition({
     required this.id,
@@ -40,6 +45,11 @@ enum Tradition {
 
   /// A taste of its teachings, shown when choosing.
   final String example;
+
+  /// The traditions with a bundled library: what "All traditions" means.
+  static const books = [buddhism, christianity, hinduism, islam];
+
+  bool get isBook => this != mine;
 
   static Tradition? fromId(String? id) {
     for (final tradition in values) {
@@ -71,11 +81,16 @@ enum Tradition {
   static String saveList(Iterable<Tradition> traditions) =>
       inOrder(traditions).map((t) => t.id).join(',');
 
-  /// "Buddhism", "Buddhism and Islam", or "All traditions".
+  /// "Buddhism", "Buddhism and Islam", "All traditions", or e.g.
+  /// "All traditions and My quotes".
   static String describe(Iterable<Tradition> traditions) {
     final chosen = inOrder(traditions);
-    if (chosen.length == values.length) return 'All traditions';
-    final names = chosen.map((t) => t.name).toList();
+    final allBooks = books.every(chosen.contains);
+    final names = [
+      if (allBooks) 'All traditions',
+      for (final t in chosen)
+        if (!allBooks || !t.isBook) t.name,
+    ];
     if (names.length <= 1) return names.join();
     return '${names.sublist(0, names.length - 1).join(', ')} and ${names.last}';
   }

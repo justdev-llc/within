@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/within_app.dart';
 import 'env/env.dart';
+import 'models/my_quote.dart';
 import 'models/tradition.dart';
 import 'services/auth_service.dart';
 import 'services/friends_service.dart';
@@ -43,16 +44,23 @@ Future<void> main() async {
   // Null until chosen; the app asks right after signing in. Until then
   // Buddhism's are loaded, as the widget shows those too.
   final traditions = await widgetService.traditions();
+  final authService = AuthService(supabase);
+  // Their own quotes, kept on this phone for each account.
+  final quotes = authService.isAvailable && !authService.isSignedIn
+      ? const MyQuotes()
+      : await widgetService.quotes(authService.userId ?? 'local');
   final teachingService = await TeachingService.load(
     traditions: traditions ?? const [Tradition.buddhism],
+    quotes: quotes,
   );
 
   runApp(
     WithinApp(
       teachingService: teachingService,
       traditions: traditions,
+      quotes: quotes,
       widgetService: widgetService,
-      authService: AuthService(supabase),
+      authService: authService,
       friendsService: FriendsService(supabase),
       notesService: NotesService(supabase),
       pushService: PushService(),

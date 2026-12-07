@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthState;
 
 import '../screens/auth_screen.dart';
+import '../models/my_quote.dart';
 import '../models/tradition.dart';
 import '../screens/home_screen.dart';
 import '../screens/name_screen.dart';
@@ -26,6 +27,7 @@ class WithinApp extends StatefulWidget {
     required this.friendsService,
     required this.notesService,
     this.traditions = const [Tradition.buddhism],
+    this.quotes = const MyQuotes(),
     this.loadTeachings = _loadTeachings,
     this.pushService,
     this.links = const Stream.empty(),
@@ -40,10 +42,17 @@ class WithinApp extends StatefulWidget {
   /// it, so each person who signs in here chooses their own.
   final List<Tradition>? traditions;
 
+  /// The quotes of whoever is signed in at launch, kept on this phone.
+  final MyQuotes quotes;
+
   final PushService? pushService;
 
-  /// Loads other traditions' teachings when someone switches.
-  final Future<TeachingService> Function(List<Tradition> traditions)
+  /// Loads the teachings again when someone switches traditions or changes
+  /// their quotes.
+  final Future<TeachingService> Function(
+    List<Tradition> traditions,
+    MyQuotes quotes,
+  )
   loadTeachings;
 
   final WidgetService widgetService;
@@ -58,8 +67,10 @@ class WithinApp extends StatefulWidget {
   @override
   State<WithinApp> createState() => _WithinAppState();
 
-  static Future<TeachingService> _loadTeachings(List<Tradition> traditions) =>
-      TeachingService.load(traditions: traditions);
+  static Future<TeachingService> _loadTeachings(
+    List<Tradition> traditions,
+    MyQuotes quotes,
+  ) => TeachingService.load(traditions: traditions, quotes: quotes);
 }
 
 class _WithinAppState extends State<WithinApp> {
@@ -81,15 +92,53 @@ class _WithinAppState extends State<WithinApp> {
   late List<Tradition>? _traditions = widget.traditions;
   late TeachingService _teachings = widget.teachingService;
 
+  late MyQuotes _quotes = widget.quotes;
+
+  /// Whose quotes [_quotes] are; null while nobody's are loaded.
+  late String? _quotesOwner = _needsAuth ? null : _owner;
+
+  /// Quotes are kept per account, or for the phone without accounts.
+  String get _owner => widget.authService.userId ?? 'local';
+
   /// Switches the app and widget to [traditions]' teachings.
   Future<void> _chooseTraditions(List<Tradition> traditions) async {
-    final teachings = await widget.loadTeachings(traditions);
+    final teachings = await widget.loadTeachings(traditions, _quotes);
     await widget.widgetService.setTraditions(traditions);
     if (!mounted) return;
     setState(() {
       _traditions = traditions;
       _teachings = teachings;
     });
+  }
+
+  /// Saves changes to the quotes and shows them straight away.
+  Future<void> _saveQuotes(MyQuotes quotes) async {
+    await widget.widgetService.saveQuotes(_owner, quotes);
+    await _useQuotes(quotes);
+  }
+
+  Future<void> _useQuotes(MyQuotes quotes) async {
+    final traditions = _traditions;
+    final teachings = traditions == null
+        ? null
+        : await widget.loadTeachings(traditions, quotes);
+    if (!mounted) return;
+    setState(() {
+      _quotes = quotes;
+      if (teachings != null) _teachings = teachings;
+    });
+  }
+
+  /// Someone signed in: bring back the quotes they saved on this phone.
+  Future<void> _loadQuotes() async {
+    final owner = _owner;
+    if (owner == _quotesOwner) return;
+    _quotesOwner = owner;
+    final quotes = await widget.widgetService.quotes(owner);
+    if (_quotesOwner != owner) return;
+    // Show them on the widget too (signing out took them off).
+    if (!quotes.isEmpty) await widget.widgetService.saveQuotes(owner, quotes);
+    await _useQuotes(quotes);
   }
 
   @override
@@ -103,12 +152,18 @@ class _WithinAppState extends State<WithinApp> {
         _navigator.currentState?.popUntil((r) => r.isFirst);
         // And the widget would keep showing the last account's notes.
         widget.widgetService.disconnect();
-        // Whoever signs in next chooses their own teachings.
-        if (_traditions != null) {
+        // Whoever signs in next chooses their own teachings, and sees only
+        // their own quotes.
+        if (_traditions != null || _quotesOwner != null) {
           widget.widgetService.forgetTraditions();
-          setState(() => _traditions = null);
+          _quotesOwner = null;
+          setState(() {
+            _traditions = null;
+            _quotes = const MyQuotes();
+          });
         }
       } else {
+        _loadQuotes();
         _acceptPendingInvite();
       }
     });
@@ -202,12 +257,15 @@ class _WithinAppState extends State<WithinApp> {
             null => TraditionScreen(
               key: const ValueKey('tradition'),
               onChosen: _chooseTraditions,
+              quoteCount: _quotes.quotes.length,
             ),
             final List<Tradition> traditions => HomeScreen(
               key: const ValueKey('home'),
               teachingService: _teachings,
               traditions: traditions,
               onChangeTraditions: _chooseTraditions,
+              quotes: _quotes,
+              onSaveQuotes: _saveQuotes,
               pushService: widget.pushService,
               widgetService: widget.widgetService,
               authService: widget.authService,

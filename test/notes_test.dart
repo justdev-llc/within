@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:within/app/links.dart';
+import 'package:within/models/my_quote.dart';
 import 'package:within/models/tradition.dart';
 import 'package:within/screens/compose_note_sheet.dart';
 import 'package:within/screens/friends_screen.dart';
@@ -113,6 +114,15 @@ class _FakeFriendsService extends FriendsService {
 
 /// Keeps what the app hands the widget in memory instead of the App Group.
 class _FakeWidgetService extends WidgetService {
+  @override
+  Future<MyQuotes> quotes(String owner) async => const MyQuotes();
+
+  @override
+  Future<void> saveQuotes(String owner, MyQuotes quotes) async {}
+
+  @override
+  Future<void> deleteQuotes(String owner) async {}
+
   String? key;
   String? userId;
   final shownNotes = <Note?>[];

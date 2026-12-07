@@ -19,7 +19,7 @@ void main() {
     Tradition.islam: 'quran',
   };
 
-  for (final tradition in Tradition.values) {
+  for (final tradition in Tradition.books) {
     group(tradition.name, () {
       final service = TeachingService.fromJsonString(
         File('assets/teachings/${tradition.id}.json').readAsStringSync(),

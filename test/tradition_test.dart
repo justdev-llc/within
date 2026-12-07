@@ -1,7 +1,9 @@
 import 'dart:io';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:within/app/within_app.dart';
+import 'package:within/models/my_quote.dart';
 import 'package:within/models/tradition.dart';
 import 'package:within/screens/tradition_screen.dart';
 import 'package:within/services/auth_service.dart';
@@ -12,6 +14,15 @@ import 'package:within/services/widget_service.dart';
 
 /// Remembers the traditions in memory instead of the App Group.
 class _FakeWidgetService extends WidgetService {
+  @override
+  Future<MyQuotes> quotes(String owner) async => const MyQuotes();
+
+  @override
+  Future<void> saveQuotes(String owner, MyQuotes quotes) async {}
+
+  @override
+  Future<void> deleteQuotes(String owner) async {}
+
   List<Tradition>? saved;
 
   @override
@@ -35,6 +46,16 @@ TeachingService _library(Tradition tradition) => TeachingService.fromJsonString(
 TeachingService _mix(List<Tradition> traditions) =>
     TeachingService.mix([for (final t in traditions) _library(t)]);
 
+/// As `TeachingService.load`, but reading the files directly.
+TeachingService _load(List<Tradition> traditions, MyQuotes quotes) =>
+    TeachingService.mix([
+      for (final t in Tradition.inOrder(traditions))
+        if (t.isBook)
+          _library(t)
+        else if (!quotes.isEmpty)
+          TeachingService(quotes.teachings),
+    ], pinned: quotes.pinned?.toTeaching(pinned: true));
+
 void main() {
   final now = DateTime(2026, 12, 6, 9);
   late _FakeWidgetService widgets;
@@ -48,7 +69,7 @@ void main() {
       WithinApp(
         teachingService: _mix(traditions ?? const [Tradition.buddhism]),
         traditions: traditions,
-        loadTeachings: (traditions) async => _mix(traditions),
+        loadTeachings: (traditions, quotes) async => _load(traditions, quotes),
         widgetService: widgets,
         authService: AuthService(null),
         friendsService: FriendsService(null),
@@ -63,6 +84,9 @@ void main() {
   Future<void> tap(WidgetTester tester, String text) async {
     final option = find.text(text);
     if (option.evaluate().isEmpty) {
+      // Back to the top, then down until it's there.
+      await tester.fling(find.byType(ListView), const Offset(0, 3000), 3000);
+      await tester.pumpAndSettle();
       await tester.scrollUntilVisible(option, 100);
     } else {
       await tester.ensureVisible(option);
@@ -77,7 +101,7 @@ void main() {
 
     expect(find.text('Choose your teachings'), findsOneWidget);
     expect(find.text('All traditions'), findsOneWidget);
-    for (final tradition in Tradition.values) {
+    for (final tradition in Tradition.books) {
       await tester.scrollUntilVisible(find.text(tradition.source), 100);
       expect(find.text(tradition.name), findsOneWidget);
     }
@@ -138,8 +162,8 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
-    expect(widgets.saved, Tradition.values);
-    expect(find.text(_mix(Tradition.values).forDate(now).text), findsOneWidget);
+    expect(widgets.saved, Tradition.books);
+    expect(find.text(_mix(Tradition.books).forDate(now).text), findsOneWidget);
   });
 
   testWidgets('all traditions unticks every one when all are ticked', (
@@ -164,14 +188,14 @@ void main() {
 
   test('every tradition loads from the app bundle', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    for (final tradition in Tradition.values) {
+    for (final tradition in Tradition.books) {
       final service = await TeachingService.load(traditions: [tradition]);
       expect(service.teachings.first.tradition, tradition.id);
     }
-    final all = await TeachingService.load(traditions: Tradition.values);
+    final all = await TeachingService.load(traditions: Tradition.books);
     expect(
       all.teachings.map((t) => t.tradition).toSet(),
-      Tradition.values.map((t) => t.id).toSet(),
+      Tradition.books.map((t) => t.id).toSet(),
     );
   });
 
@@ -206,7 +230,15 @@ void main() {
         ]),
         'Buddhism, Christianity and Islam',
       );
-      expect(Tradition.describe(Tradition.values), 'All traditions');
+      expect(Tradition.describe(Tradition.books), 'All traditions');
+      expect(
+        Tradition.describe(Tradition.values),
+        'All traditions and My quotes',
+      );
+      expect(
+        Tradition.describe([Tradition.mine, Tradition.islam]),
+        'Islam and My quotes',
+      );
     });
   });
 }

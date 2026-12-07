@@ -12,9 +12,11 @@ class TeachingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provenance = teaching.isParaphrase
-        ? 'Paraphrase'
-        : teaching.attribution ?? 'Translation';
+    final provenance = switch (teaching.contentType) {
+      ContentType.paraphrase => 'Paraphrase',
+      ContentType.personal => teaching.attribution ?? 'Added by you',
+      ContentType.translationExcerpt => teaching.attribution ?? 'Translation',
+    };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

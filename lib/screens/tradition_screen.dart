@@ -14,7 +14,11 @@ class TraditionScreen extends StatefulWidget {
     required this.onChosen,
     this.current,
     this.canCancel = false,
+    this.quoteCount = 0,
   });
+
+  /// How many quotes of their own they've added, to show by "My quotes".
+  final int quoteCount;
 
   /// Saves the choice, in `Tradition` order. The button shows a spinner
   /// until it completes.
@@ -34,7 +38,7 @@ class _TraditionScreenState extends State<TraditionScreen> {
   late final Set<Tradition> _chosen = {...?widget.current};
   bool _saving = false;
 
-  bool get _all => _chosen.length == Tradition.values.length;
+  bool get _all => Tradition.books.every(_chosen.contains);
 
   void _toggle(Tradition tradition) {
     if (_saving) return;
@@ -47,9 +51,9 @@ class _TraditionScreenState extends State<TraditionScreen> {
     if (_saving) return;
     setState(() {
       if (_all) {
-        _chosen.clear();
+        _chosen.removeAll(Tradition.books);
       } else {
-        _chosen.addAll(Tradition.values);
+        _chosen.addAll(Tradition.books);
       }
     });
   }
@@ -121,7 +125,7 @@ class _TraditionScreenState extends State<TraditionScreen> {
                     onTap: _toggleAll,
                   ),
                   const SizedBox(height: 12),
-                  for (final tradition in Tradition.values) ...[
+                  for (final tradition in Tradition.books) ...[
                     _Option(
                       title: tradition.name,
                       subtitle: tradition.source,
@@ -131,6 +135,19 @@ class _TraditionScreenState extends State<TraditionScreen> {
                     ),
                     const SizedBox(height: 12),
                   ],
+                  const SizedBox(height: 12),
+                  _Option(
+                    title: Tradition.mine.name,
+                    subtitle: switch (widget.quoteCount) {
+                      0 =>
+                        'Your own words or favourite lines. Add them '
+                            'from your account.',
+                      1 => '1 quote of your own',
+                      final count => '$count quotes of your own',
+                    },
+                    selected: _chosen.contains(Tradition.mine),
+                    onTap: () => _toggle(Tradition.mine),
+                  ),
                 ],
               ),
             ),

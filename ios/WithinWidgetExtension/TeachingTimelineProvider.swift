@@ -34,11 +34,13 @@ struct TeachingTimelineProvider: TimelineProvider {
     /// The traditions chosen in the app (saved by `WidgetService.setTraditions`
     /// as e.g. "buddhism,islam"), read on every reload so a change shows up
     /// straight away.
+    /// Their own quotes come from `WidgetService.saveQuotes`.
     private var store: TeachingStore? {
-        let saved = UserDefaults(suiteName: NoteFetcher.appGroup)?
-            .string(forKey: "tradition") ?? "buddhism"
+        let defaults = UserDefaults(suiteName: NoteFetcher.appGroup)
+        let saved = defaults?.string(forKey: "tradition") ?? "buddhism"
         let traditions = saved.split(separator: ",").map(String.init)
-        return TeachingStore.load(traditions: traditions) ?? TeachingStore.load()
+        let quotes = MyQuotes.decode(defaults?.string(forKey: "myQuotes"))
+        return TeachingStore.load(traditions: traditions, quotes: quotes) ?? TeachingStore.load()
     }
 
     private func teaching(for date: Date) -> Teaching {

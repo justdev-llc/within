@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+import '../models/my_quote.dart';
 import '../models/teaching.dart';
 import '../models/tradition.dart';
 
@@ -15,15 +16,20 @@ import '../models/tradition.dart';
 ///   library   = libraries[dayNumber mod k]          (they take turns daily)
 ///   index     = floor(dayNumber / k) mod library.length
 ///
-/// With one tradition that's simply dayNumber mod teachings.length.
+/// With one tradition that's simply dayNumber mod teachings.length. "My
+/// quotes" counts as a tradition (if there are any), and a pinned quote
+/// replaces the rotation altogether.
 class TeachingService {
-  TeachingService(List<Teaching> teachings) : this._([teachings]);
+  TeachingService(List<Teaching> teachings, {Teaching? pinned})
+    : this._([teachings], pinned: pinned);
 
   /// Takes turns between [services]' teachings, one each day.
-  TeachingService.mix(List<TeachingService> services)
-    : this._([for (final service in services) ...service._libraries]);
+  TeachingService.mix(List<TeachingService> services, {Teaching? pinned})
+    : this._([
+        for (final service in services) ...service._libraries,
+      ], pinned: pinned);
 
-  TeachingService._(List<List<Teaching>> libraries)
+  TeachingService._(List<List<Teaching>> libraries, {this.pinned})
     : _libraries = List.unmodifiable([
         for (final library in libraries)
           List<Teaching>.unmodifiable(
@@ -40,22 +46,39 @@ class TeachingService {
 
   final List<List<Teaching>> _libraries;
 
+  /// Shown every day instead of the rotation, until unpinned.
+  final Teaching? pinned;
+
   /// Every teaching, each tradition's sorted by id.
   late final List<Teaching> teachings;
 
+  /// [traditions]' teachings, taking turns, with [quotes] as "My quotes".
+  /// "My quotes" without any quotes yet is skipped, and if that leaves
+  /// nothing, Buddhism's are shown. `TeachingStore.swift` does the same.
   static Future<TeachingService> load({
     List<Tradition> traditions = const [Tradition.buddhism],
+    MyQuotes quotes = const MyQuotes(),
     AssetBundle? bundle,
   }) async {
-    final chosen = Tradition.inOrder(traditions);
-    return TeachingService.mix([
-      for (final tradition in chosen.isEmpty ? [Tradition.buddhism] : chosen)
+    Future<List<Teaching>> book(Tradition tradition) async =>
         TeachingService.fromJsonString(
           await (bundle ?? rootBundle).loadString(
             'assets/teachings/${tradition.id}.json',
           ),
-        ),
-    ]);
+        )._libraries.single;
+
+    final libraries = [
+      for (final tradition in Tradition.inOrder(traditions))
+        if (tradition.isBook)
+          await book(tradition)
+        else if (!quotes.isEmpty)
+          quotes.teachings,
+    ];
+    if (libraries.isEmpty) libraries.add(await book(Tradition.buddhism));
+    return TeachingService._(
+      libraries,
+      pinned: quotes.pinned?.toTeaching(pinned: true),
+    );
   }
 
   factory TeachingService.fromJsonString(String raw) {
@@ -75,6 +98,7 @@ class TeachingService {
 
   /// The teaching for [date]'s local calendar day (defaults to today).
   Teaching forDate([DateTime? date]) {
+    if (pinned case final pinned?) return pinned;
     final local = (date ?? DateTime.now()).toLocal();
     final day = dayNumber(local);
     final count = _libraries.length;

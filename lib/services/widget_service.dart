@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:home_widget/home_widget.dart';
 
+import '../models/my_quote.dart';
 import '../models/tradition.dart';
 import 'notes_service.dart';
 
@@ -36,6 +37,12 @@ class WidgetService {
   /// Must match `TeachingTimelineProvider.swift`.
   static const _traditionKey = 'tradition';
 
+  /// The signed-in person's quotes, which the widget reads; must match
+  /// `TeachingTimelineProvider.swift`. Each person's are also kept under
+  /// `myQuotes:<owner>`, so signing out hides them without losing them.
+  static const _quotesKey = 'myQuotes';
+  static String _quotesKeyFor(String owner) => '$_quotesKey:$owner';
+
   Future<void> initialize() async {
     try {
       await HomeWidget.setAppGroupId(appGroupId);
@@ -69,8 +76,31 @@ class WidgetService {
       _save({_traditionKey: Tradition.saveList(traditions)});
 
   /// Forgets the choice when someone signs out, so whoever signs in next is
-  /// asked. The widget goes back to Buddhism's teachings meanwhile.
-  Future<void> forgetTraditions() => _save({_traditionKey: null});
+  /// asked, and takes their quotes off the widget. The widget goes back to
+  /// Buddhism's teachings meanwhile.
+  Future<void> forgetTraditions() =>
+      _save({_traditionKey: null, _quotesKey: null});
+
+  /// [owner]'s quotes: an account id, or 'local' without accounts.
+  Future<MyQuotes> quotes(String owner) async {
+    try {
+      return MyQuotes.decode(
+        await HomeWidget.getWidgetData<String>(_quotesKeyFor(owner)),
+      );
+    } on Exception {
+      return const MyQuotes();
+    }
+  }
+
+  /// Keeps [quotes] for [owner] and shows them on the widget.
+  Future<void> saveQuotes(String owner, MyQuotes quotes) {
+    final saved = quotes.encode();
+    return _save({_quotesKeyFor(owner): saved, _quotesKey: saved});
+  }
+
+  /// Deletes [owner]'s quotes for good, as when they delete their account.
+  Future<void> deleteQuotes(String owner) =>
+      _save({_quotesKeyFor(owner): null, _quotesKey: null});
 
   /// The widget key saved for [userId], or null if the widget isn't set up
   /// for them (never connected, or someone else was signed in).

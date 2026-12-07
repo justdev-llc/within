@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../app/links.dart';
 import '../app/theme.dart';
+import '../models/my_quote.dart';
 import '../models/teaching.dart';
 import '../models/tradition.dart';
 import '../services/auth_service.dart';
@@ -17,6 +18,7 @@ import '../widgets/note_card.dart';
 import '../widgets/teaching_card.dart';
 import '../widgets/widget_instructions.dart';
 import 'friends_screen.dart';
+import 'my_quotes_screen.dart';
 import 'tradition_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -29,6 +31,8 @@ class HomeScreen extends StatefulWidget {
     required this.notesService,
     this.traditions = const [Tradition.buddhism],
     this.onChangeTraditions,
+    this.quotes = const MyQuotes(),
+    this.onSaveQuotes,
     this.pushService,
     this.clock = DateTime.now,
     this.openLink = openInBrowser,
@@ -40,6 +44,10 @@ class HomeScreen extends StatefulWidget {
 
   /// Switches to other traditions' teachings.
   final Future<void> Function(List<Tradition> traditions)? onChangeTraditions;
+
+  /// Their own quotes, and how to save changes to them.
+  final MyQuotes quotes;
+  final Future<void> Function(MyQuotes quotes)? onSaveQuotes;
 
   /// Notifies about new notes as they're sent; null leaves the widget to
   /// check every 15 minutes.
@@ -67,7 +75,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// Teachings swipe day by day, a year either way; the page in the middle
   /// is today.
   static const _daysEachWay = 365;
-  final _pages = PageController(initialPage: _daysEachWay);
+  // Not kept: after a pinned quote is unpinned, the pages come back on today.
+  final _pages = PageController(initialPage: _daysEachWay, keepPage: false);
   int _page = _daysEachWay;
   bool get _onToday => _page == _daysEachWay;
 
@@ -236,6 +245,23 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
+  Future<void> _openQuotes(Future<void> Function(MyQuotes) onSave) {
+    final onChangeTraditions = widget.onChangeTraditions;
+    final traditions = widget.traditions;
+    return Navigator.of(context).push(
+      CupertinoPageRoute<void>(
+        builder: (_) => MyQuotesScreen(
+          quotes: widget.quotes,
+          onSave: onSave,
+          inRotation: traditions.contains(Tradition.mine),
+          onAddToRotation: onChangeTraditions == null
+              ? null
+              : () => onChangeTraditions([...traditions, Tradition.mine]),
+        ),
+      ),
+    );
+  }
+
   Future<void> _showNoteOptions(Note note) {
     return showCupertinoModalPopup<void>(
       context: context,
@@ -351,6 +377,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 'Teachings: ${Tradition.describe(widget.traditions)}',
               ),
             ),
+          if (widget.onSaveQuotes case final onSave?)
+            CupertinoActionSheetAction(
+              onPressed: () {
+                Navigator.of(context).pop();
+                _openQuotes(onSave);
+              },
+              child: const Text('My quotes'),
+            ),
           CupertinoActionSheetAction(
             onPressed: () {
               Navigator.of(context).pop();
@@ -447,6 +481,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
     // Deleting the account revokes the widget's key too.
     await widget.widgetService.disconnect();
+    // And their quotes go with it.
+    if (widget.authService.userId case final userId?) {
+      await widget.widgetService.deleteQuotes(userId);
+    }
     // Like signing out, the app swaps to the log in screen once this lands.
     try {
       await widget.authService.deleteAccount();
@@ -498,45 +536,70 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   onOptions: () => _showNoteOptions(note),
                 ),
               ),
-            // Swipe through the days' teachings; the widget always shows
-            // today's.
-            Expanded(
-              child: PageView.builder(
-                controller: _pages,
-                itemCount: _daysEachWay * 2 + 1,
-                onPageChanged: (page) => setState(() => _page = page),
-                itemBuilder: (context, page) {
-                  final day = _dayFor(page);
-                  return Center(
-                    child: SingleChildScrollView(
-                      padding: gutter.copyWith(top: 32, bottom: 32),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _formatDate(day),
-                            style: TextStyle(
-                              fontSize: 13,
-                              letterSpacing: 1.2,
-                              color: WithinColors.paper.withValues(alpha: 0.45),
+            // A pinned quote shows every day, so there's nothing to swipe.
+            if (widget.teachingService.pinned case final pinned?)
+              Expanded(
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: gutter.copyWith(top: 32, bottom: 32),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _dayLabel('PINNED'),
+                        const SizedBox(height: 20),
+                        TeachingCard(teaching: pinned),
+                        if (widget.onSaveQuotes case final onSave?) ...[
+                          const SizedBox(height: 12),
+                          CupertinoButton(
+                            padding: EdgeInsets.zero,
+                            onPressed: () => onSave(widget.quotes.unpin()),
+                            child: const Text(
+                              'Unpin',
+                              style: TextStyle(
+                                fontSize: 15,
+                                color: WithinColors.sage,
+                              ),
                             ),
                           ),
-                          const SizedBox(height: 20),
-                          TeachingCard(
-                            teaching: widget.teachingService.forDate(day),
-                          ),
                         ],
-                      ),
+                      ],
                     ),
-                  );
-                },
+                  ),
+                ),
+              )
+            // Swipe through the days' teachings; the widget always shows
+            // today's.
+            else
+              Expanded(
+                child: PageView.builder(
+                  controller: _pages,
+                  itemCount: _daysEachWay * 2 + 1,
+                  onPageChanged: (page) => setState(() => _page = page),
+                  itemBuilder: (context, page) {
+                    final day = _dayFor(page);
+                    return Center(
+                      child: SingleChildScrollView(
+                        padding: gutter.copyWith(top: 32, bottom: 32),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _dayLabel(_formatDate(day)),
+                            const SizedBox(height: 20),
+                            TeachingCard(
+                              teaching: widget.teachingService.forDate(day),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
               ),
-            ),
             Padding(
               padding: gutter,
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 200),
-                child: _onToday
+                child: _onToday || widget.teachingService.pinned != null
                     ? _AddWidgetButton(
                         key: const ValueKey('widget'),
                         onPressed: () => WidgetInstructions.show(context),
@@ -555,6 +618,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       ),
     );
   }
+
+  static Widget _dayLabel(String text) => Text(
+    text,
+    style: TextStyle(
+      fontSize: 13,
+      letterSpacing: 1.2,
+      color: WithinColors.paper.withValues(alpha: 0.45),
+    ),
+  );
 
   static const _weekdays = [
     'Monday',

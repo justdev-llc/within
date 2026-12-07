@@ -4,7 +4,10 @@ enum ContentType {
   translationExcerpt('translation_excerpt'),
 
   /// Our own plain-English rendering that preserves the verse's meaning.
-  paraphrase('paraphrase');
+  paraphrase('paraphrase'),
+
+  /// A quote the person added themselves (see `MyQuote`).
+  personal('personal');
 
   const ContentType(this.jsonValue);
 

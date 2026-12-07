@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:within/app/links.dart';
 import 'package:within/app/within_app.dart';
+import 'package:within/models/my_quote.dart';
 import 'package:within/models/tradition.dart';
 import 'package:within/screens/auth_screen.dart';
 import 'package:within/screens/friends_screen.dart';
@@ -20,6 +21,15 @@ import 'package:within/services/teaching_service.dart';
 import 'package:within/services/widget_service.dart';
 
 class _FakeWidgetService extends WidgetService {
+  @override
+  Future<MyQuotes> quotes(String owner) async => const MyQuotes();
+
+  @override
+  Future<void> saveQuotes(String owner, MyQuotes quotes) async {}
+
+  @override
+  Future<void> deleteQuotes(String owner) async {}
+
   @override
   Future<String?> disconnect() async => null;
 
@@ -171,7 +181,7 @@ void main() {
       WithinApp(
         teachingService: teachings,
         traditions: traditions,
-        loadTeachings: (_) async => teachings,
+        loadTeachings: (_, _) async => teachings,
         widgetService: _FakeWidgetService(),
         authService: auth,
         friendsService: friends ?? FriendsService(null),
