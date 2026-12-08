@@ -17,8 +17,8 @@ import '../models/tradition.dart';
 ///   index     = floor(dayNumber / k) mod library.length
 ///
 /// With one tradition that's simply dayNumber mod teachings.length. "My
-/// quotes" counts as a tradition (if there are any), and a pinned quote
-/// replaces the rotation altogether.
+/// quotes" counts as a tradition (if there are any), and a pinned quote or
+/// teaching replaces the rotation altogether.
 ///
 /// So that different people see different teachings each day, each phone
 /// has its own random [seed] (see `WidgetService.shuffleSeed`). It shuffles
@@ -95,7 +95,7 @@ class TeachingService {
     if (libraries.isEmpty) libraries.add(await book(Tradition.buddhism));
     return TeachingService._(
       libraries,
-      pinned: quotes.pinned?.toTeaching(pinned: true),
+      pinned: quotes.pinnedForDay,
       seed: seed,
     );
   }

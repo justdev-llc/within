@@ -153,8 +153,10 @@ Deno.serve(async (request) => {
     const notification = {
       aps: {
         alert: {
-          title: `Note from ${target.sender_name ?? "a friend"}`,
-          body: target.body,
+          // "Maya has sent you a note", with the note itself underneath
+          // (hidden on the Lock Screen if the phone hides previews).
+          title: `${target.sender_name ?? "A friend"} has sent you a note`,
+          body: `“${target.body}”`,
         },
         sound: "default",
         "thread-id": "notes",

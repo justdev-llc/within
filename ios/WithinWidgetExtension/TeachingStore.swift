@@ -19,7 +19,8 @@ private struct TeachingLibrary: Codable {
 }
 
 /// The person's own quotes, as the app saves them (`MyQuotes.encode` in
-/// `lib/models/my_quote.dart`), and the one they've pinned, if any.
+/// `lib/models/my_quote.dart`), and what they've pinned, if anything: one of
+/// these quotes (`pinned`, its id) or a copy of a teaching (`pinnedTeaching`).
 struct MyQuotes: Decodable {
     struct Quote: Decodable {
         let id: String
@@ -29,6 +30,7 @@ struct MyQuotes: Decodable {
 
     let quotes: [Quote]
     let pinned: String?
+    let pinnedTeaching: Teaching?
 
     static func decode(_ saved: String?) -> MyQuotes? {
         guard let data = saved?.data(using: .utf8) else { return nil }
@@ -52,8 +54,10 @@ struct MyQuotes: Decodable {
 
     var teachings: [Teaching] { quotes.map { Self.teaching($0) } }
 
-    var pinnedTeaching: Teaching? {
-        quotes.first { $0.id == pinned }.map { Self.teaching($0, pinned: true) }
+    /// Shown every day instead of the rotation; must match
+    /// `MyQuotes.pinnedForDay` in the app.
+    var pinnedForDay: Teaching? {
+        quotes.first { $0.id == pinned }.map { Self.teaching($0, pinned: true) } ?? pinnedTeaching
     }
 }
 
@@ -66,7 +70,7 @@ struct MyQuotes: Decodable {
 ///   index     = floor(dayNumber / k) mod library.count
 ///
 /// "My quotes" counts as a tradition when there are any, and a pinned quote
-/// replaces the rotation altogether.
+/// or teaching replaces the rotation altogether.
 ///
 /// Each phone's random `seed` shuffles every library (see `Shuffle`) and
 /// shifts the day by seed mod 1000, so different people see different
@@ -121,7 +125,7 @@ struct TeachingStore {
             return mine.isEmpty ? nil : mine
         }
         if libraries.isEmpty, let buddhism = book("buddhism") { libraries = [buddhism] }
-        let pinned = quotes?.pinnedTeaching
+        let pinned = quotes?.pinnedForDay
         if libraries.isEmpty && pinned == nil { return nil }
         return TeachingStore(libraries: libraries, pinned: pinned, seed: seed)
     }

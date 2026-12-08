@@ -67,4 +67,17 @@ class Teaching {
   final String? attribution;
 
   bool get isParaphrase => contentType == ContentType.paraphrase;
+
+  /// The format [Teaching.fromJson] reads (and the widget's `Teaching`).
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'tradition': tradition,
+    'scripture': scripture,
+    'reference': reference,
+    'text': text,
+    'shortText': shortText,
+    'contentType': contentType.jsonValue,
+    'language': language,
+    if (attribution != null) 'attribution': attribution,
+  };
 }

@@ -54,7 +54,7 @@ TeachingService _load(List<Tradition> traditions, MyQuotes quotes) {
   ];
   return TeachingService.mix(
     services.isEmpty ? [_book(Tradition.buddhism)] : services,
-    pinned: quotes.pinned?.toTeaching(pinned: true),
+    pinned: quotes.pinnedForDay,
   );
 }
 
@@ -90,6 +90,51 @@ void main() {
       expect(quote.text, 'Be here.');
       expect(quote.author, isNull);
       expect(quote.edit(' Be. ', author: ' Me ').author, 'Me');
+    });
+
+    test('pins a teaching, kept in full for the widget', () {
+      final teaching = _book(Tradition.christianity).forDate(DateTime(2026));
+      final quotes = const MyQuotes().add(_first).pinTeaching(teaching);
+      final read = MyQuotes.decode(quotes.encode());
+
+      expect(read.pinned, isNull);
+      expect(read.pinnedTeaching?.id, teaching.id);
+      expect(read.pinnedTeaching?.text, teaching.text);
+      expect(read.pinnedTeaching?.attribution, teaching.attribution);
+      expect(read.pinnedForDay?.reference, teaching.reference);
+      expect(read.quotes.single.text, 'Begin anywhere.');
+      expect(read.isEmpty, isFalse);
+      expect(const MyQuotes().pinTeaching(teaching).isBlank, isFalse);
+      expect(const MyQuotes().isBlank, isTrue);
+    });
+
+    test('one thing is pinned at a time', () {
+      final teaching = _book(Tradition.motivation).forDate(DateTime(2026));
+      final quotes = const MyQuotes().add(_first).add(_second);
+
+      final pinnedTeaching = quotes.pin(_first).pinTeaching(teaching);
+      expect(pinnedTeaching.pinned, isNull);
+      expect(pinnedTeaching.pinnedForDay?.id, teaching.id);
+
+      final pinnedQuote = pinnedTeaching.pin(_second);
+      expect(pinnedQuote.pinnedForDay?.id, _second.id);
+      expect(MyQuotes.decode(pinnedQuote.encode()).pinnedTeaching, isNull);
+
+      // Adding, editing or deleting quotes leaves a pinned teaching be.
+      final edited = pinnedTeaching
+          .add(MyQuote.create('More.'))
+          .replace(_first.edit('Begin.'))
+          .remove(_second);
+      expect(edited.pinnedTeaching?.id, teaching.id);
+      expect(edited.unpin().pinnedForDay, isNull);
+    });
+
+    test('pinning one of my quotes from the rotation pins the quote', () {
+      final quotes = const MyQuotes().add(_first);
+      final pinned = quotes.pinTeaching(_first.toTeaching());
+      expect(pinned.pinnedId, _first.id);
+      expect(pinned.pinnedTeaching, isNull);
+      expect(pinned.pinnedForDay?.attribution, 'Pinned by you');
     });
 
     test('deleting the pinned quote unpins it', () {
@@ -286,6 +331,45 @@ void main() {
         findsOneWidget,
       );
       expect(widgets.saved['local']!.pinnedId, isNull);
+    });
+
+    testWidgets('pins the day’s teaching from a tradition until unpinned', (
+      tester,
+    ) async {
+      await launch(tester, traditions: [Tradition.motivation]);
+      final today = _book(Tradition.motivation).forDate(now);
+
+      await tester.tap(find.text('Pin to show every day'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('PINNED'), findsOneWidget);
+      expect(find.text(today.text), findsOneWidget);
+      expect(widgets.saved['local']!.pinnedTeaching?.id, today.id);
+      // It stays put on other days.
+      expect(find.byType(PageView), findsNothing);
+
+      await tester.tap(find.text('Unpin'));
+      await tester.pumpAndSettle();
+      expect(find.text('PINNED'), findsNothing);
+      expect(widgets.saved['local']!.pinnedForDay, isNull);
+    });
+
+    testWidgets('pins another day’s teaching', (tester) async {
+      // Tall enough that the button sits under a long verse without scrolling.
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await launch(tester, traditions: [Tradition.christianity]);
+      final yesterday = _book(Tradition.christianity)
+          .forDate(now.subtract(const Duration(days: 1)));
+
+      await tester.fling(find.byType(PageView), const Offset(600, 0), 2000);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Pin to show every day').hitTestable());
+      await tester.pumpAndSettle();
+
+      expect(find.text('PINNED'), findsOneWidget);
+      expect(widgets.saved['local']!.pinnedTeaching?.id, yesterday.id);
     });
   });
 }

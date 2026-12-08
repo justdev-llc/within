@@ -62,10 +62,10 @@ class MyQuote {
   }
 }
 
-/// Someone's quotes, and the one they've pinned in place of the daily
-/// teaching, if any.
+/// Someone's quotes, and what they've pinned in place of the daily teaching,
+/// if anything: one of these quotes, or a teaching from the libraries.
 class MyQuotes {
-  const MyQuotes({this.quotes = const [], this.pinnedId});
+  const MyQuotes({this.quotes = const [], this.pinnedId, this.pinnedTeaching});
 
   /// Reads what [encode] saved; empty if nothing usable was.
   factory MyQuotes.decode(String? saved) {
@@ -76,7 +76,12 @@ class MyQuotes {
         for (final item in json['quotes'] as List? ?? const [])
           MyQuote.fromJson(item as Map<String, dynamic>),
       ];
-      return MyQuotes(quotes: quotes, pinnedId: json['pinned'] as String?);
+      final teaching = json['pinnedTeaching'] as Map<String, dynamic>?;
+      return MyQuotes(
+        quotes: quotes,
+        pinnedId: json['pinned'] as String?,
+        pinnedTeaching: teaching == null ? null : Teaching.fromJson(teaching),
+      );
     } on Object {
       return const MyQuotes();
     }
@@ -86,7 +91,15 @@ class MyQuotes {
   final List<MyQuote> quotes;
   final String? pinnedId;
 
+  /// A teaching from the libraries, pinned from the home screen. A copy is
+  /// kept, so the widget can show it without looking it up.
+  final Teaching? pinnedTeaching;
+
+  /// No quotes of their own (though a teaching may be pinned).
   bool get isEmpty => quotes.isEmpty;
+
+  /// Nothing to remember: no quotes and nothing pinned.
+  bool get isBlank => isEmpty && pinnedTeaching == null;
 
   MyQuote? get pinned {
     for (final quote in quotes) {
@@ -95,17 +108,25 @@ class MyQuotes {
     return null;
   }
 
+  /// What shows every day instead of the rotation, if anything.
+  Teaching? get pinnedForDay =>
+      pinned?.toTeaching(pinned: true) ?? pinnedTeaching;
+
   /// For the daily rotation, in the order they were added.
   List<Teaching> get teachings => [
     for (final quote in quotes) quote.toTeaching(),
   ];
 
-  MyQuotes add(MyQuote quote) =>
-      MyQuotes(quotes: [...quotes, quote], pinnedId: pinnedId);
+  MyQuotes add(MyQuote quote) => MyQuotes(
+    quotes: [...quotes, quote],
+    pinnedId: pinnedId,
+    pinnedTeaching: pinnedTeaching,
+  );
 
   MyQuotes replace(MyQuote quote) => MyQuotes(
     quotes: [for (final q in quotes) q.id == quote.id ? quote : q],
     pinnedId: pinnedId,
+    pinnedTeaching: pinnedTeaching,
   );
 
   /// Removing the pinned quote unpins it too.
@@ -115,9 +136,20 @@ class MyQuotes {
         if (q.id != quote.id) q,
     ],
     pinnedId: pinnedId == quote.id ? null : pinnedId,
+    pinnedTeaching: pinnedTeaching,
   );
 
+  /// One thing is pinned at a time, so this replaces any pinned teaching.
   MyQuotes pin(MyQuote quote) => MyQuotes(quotes: quotes, pinnedId: quote.id);
+
+  /// Pins [teaching] from the daily rotation; one of their own quotes is
+  /// pinned as such.
+  MyQuotes pinTeaching(Teaching teaching) {
+    for (final quote in quotes) {
+      if (quote.id == teaching.id) return pin(quote);
+    }
+    return MyQuotes(quotes: quotes, pinnedTeaching: teaching);
+  }
 
   MyQuotes unpin() => MyQuotes(quotes: quotes);
 
@@ -125,5 +157,7 @@ class MyQuotes {
   String encode() => jsonEncode({
     'quotes': [for (final quote in quotes) quote.toJson()],
     if (pinned != null) 'pinned': pinnedId,
+    if (pinned == null && pinnedTeaching != null)
+      'pinnedTeaching': pinnedTeaching!.toJson(),
   });
 }

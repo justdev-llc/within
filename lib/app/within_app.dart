@@ -163,7 +163,7 @@ class _WithinAppState extends State<WithinApp> {
       final traditions = _traditions ?? await widgets.savedTraditions(owner);
       if (_shownOwner != owner) return;
       // Show them on the widget too (signing out took them off).
-      if (!quotes.isEmpty) await widgets.saveQuotes(owner, quotes);
+      if (!quotes.isBlank) await widgets.saveQuotes(owner, quotes);
       if (traditions != null) {
         await widgets.setTraditions(traditions, owner: owner);
       }

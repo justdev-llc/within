@@ -602,6 +602,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   onPageChanged: (page) => setState(() => _page = page),
                   itemBuilder: (context, page) {
                     final day = _dayFor(page);
+                    final teaching = widget.teachingService.forDate(day);
                     return Center(
                       child: SingleChildScrollView(
                         padding: gutter.copyWith(top: 32, bottom: 32),
@@ -610,9 +611,23 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           children: [
                             _dayLabel(_formatDate(day)),
                             const SizedBox(height: 20),
-                            TeachingCard(
-                              teaching: widget.teachingService.forDate(day),
-                            ),
+                            TeachingCard(teaching: teaching),
+                            // Keep this one on the app and widget every day.
+                            if (widget.onSaveQuotes case final onSave?) ...[
+                              const SizedBox(height: 12),
+                              CupertinoButton(
+                                padding: EdgeInsets.zero,
+                                onPressed: () =>
+                                    onSave(widget.quotes.pinTeaching(teaching)),
+                                child: const Text(
+                                  'Pin to show every day',
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    color: WithinColors.sage,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),
