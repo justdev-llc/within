@@ -81,6 +81,27 @@ class WidgetService {
     }
   }
 
+  /// Set once the welcome screens have been seen on this phone.
+  static const _onboardedKey = 'onboarded';
+
+  /// Whether this phone has seen the welcome screens. True if it can't tell,
+  /// so a broken plugin never traps anyone in them.
+  Future<bool> onboarded() async {
+    try {
+      return await HomeWidget.getWidgetData<String>(_onboardedKey) != null;
+    } on Exception {
+      return true;
+    }
+  }
+
+  Future<void> setOnboarded() async {
+    try {
+      await HomeWidget.saveWidgetData<String>(_onboardedKey, '1');
+    } on Exception {
+      // Best effort: at worst they see the welcome again.
+    }
+  }
+
   /// The traditions chosen on this phone, or null if none have been yet.
   /// They're kept with the widget's data so the app and widget always agree.
   Future<List<Tradition>?> traditions() async {

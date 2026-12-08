@@ -9,6 +9,7 @@ import '../models/my_quote.dart';
 import '../models/tradition.dart';
 import '../screens/home_screen.dart';
 import '../screens/name_screen.dart';
+import '../screens/onboarding_screen.dart';
 import '../screens/tradition_screen.dart';
 import '../services/auth_service.dart';
 import '../services/feedback_service.dart';
@@ -32,6 +33,7 @@ class WithinApp extends StatefulWidget {
     this.loadTeachings = _loadTeachings,
     this.pushService,
     this.feedbackService,
+    this.showOnboarding = false,
     this.links = const Stream.empty(),
     this.clock = DateTime.now,
   });
@@ -49,6 +51,9 @@ class WithinApp extends StatefulWidget {
 
   final PushService? pushService;
   final FeedbackService? feedbackService;
+
+  /// Starts with the welcome screens (the first time the app opens).
+  final bool showOnboarding;
 
   /// Loads the teachings again when someone switches traditions or changes
   /// their quotes.
@@ -103,6 +108,13 @@ class _WithinAppState extends State<WithinApp> {
   /// While bringing back what someone chose last time they were signed in
   /// here, so the question doesn't flash up meanwhile.
   bool _restoring = false;
+
+  late bool _onboarding = widget.showOnboarding;
+
+  void _finishOnboarding() {
+    widget.widgetService.setOnboarded();
+    setState(() => _onboarding = false);
+  }
 
   /// Choices and quotes are kept per account, or for the phone without
   /// accounts.
@@ -278,6 +290,10 @@ class _WithinAppState extends State<WithinApp> {
           layoutBuilder: (current, previous) =>
               Stack(fit: StackFit.expand, children: [...previous, ?current]),
           child: switch (_traditions) {
+            _ when _onboarding => OnboardingScreen(
+              key: const ValueKey('onboarding'),
+              onDone: _finishOnboarding,
+            ),
             _ when _needsAuth => AuthScreen(
               key: const ValueKey('auth'),
               authService: widget.authService,

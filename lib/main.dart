@@ -50,6 +50,11 @@ Future<void> main() async {
   final quotes = authService.isAvailable && !authService.isSignedIn
       ? const MyQuotes()
       : await widgetService.quotes(authService.userId ?? 'local');
+  // Welcome screens, only for someone new: not for anyone already signed in
+  // or who has chosen teachings (they used the app before these existed).
+  final isNew = traditions == null && !authService.isSignedIn;
+  final showOnboarding = isNew && !await widgetService.onboarded();
+  if (!isNew) await widgetService.setOnboarded();
   // So this phone's teachings come in its own order, not everyone's.
   final seed = await widgetService.shuffleSeed();
   final teachingService = await TeachingService.load(
@@ -74,6 +79,7 @@ Future<void> main() async {
       notesService: NotesService(supabase),
       pushService: PushService(),
       feedbackService: FeedbackService(supabase),
+      showOnboarding: showOnboarding,
       links: AppLinks().uriLinkStream,
     ),
   );
