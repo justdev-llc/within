@@ -30,7 +30,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 2:22",
       "text": "As a man, casting off worn-out garments, taketh new ones, so the dweller in the body, casting off worn-out bodies, entereth into others that are new.",
-      "shortText": "As a man, casting off worn-out garments, taketh new ones…",
+      "shortText": "The embodied self sheds worn bodies like old clothes.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -85,7 +86,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 2:56",
       "text": "He whose mind is free from anxiety amid pains, indifferent amid pleasures, loosed from passion, fear and anger, is called a sage of stable mind.",
-      "shortText": "He whose mind is free from anxiety amid pains, indifferent amid pleasures…",
+      "shortText": "One untroubled by pain or pleasure, fear or anger, is wise.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -96,7 +98,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 2:58",
       "text": "When, again, as a tortoise draws in on all sides its limbs, he withdraws his senses from the objects of sense, then is his understanding well poised.",
-      "shortText": "As a tortoise draws in on all sides its limbs, he withdraws his senses…",
+      "shortText": "The wise draw in their senses, as a tortoise its limbs.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -118,7 +121,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 2:70",
       "text": "He attaineth Peace, into whom all desires flow as rivers flow into the ocean, which is filled with water, but remaineth unmoved—not he who desireth desires.",
-      "shortText": "He attaineth Peace, into whom all desires flow as rivers flow into the ocean…",
+      "shortText": "Unmoved as the sea by rivers, the desireless find peace.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -173,7 +177,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 3:35",
       "text": "Better one's own duty, though destitute of merit, than the duty of another, well discharged. Better death in the discharge of one's own duty; the duty of another is full of danger.",
-      "shortText": "Better one's own duty, though destitute of merit, than the duty of another…",
+      "shortText": "Better your own duty done poorly than another’s done well.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -206,7 +211,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 5:10",
       "text": "He who acteth, placing all actions in the Eternal, abandoning attachment, is unaffected by sin as a lotus leaf by the waters.",
-      "shortText": "He who acteth… abandoning attachment, is unaffected by sin as a lotus leaf…",
+      "shortText": "Unattached, one is untouched by sin, like a lotus leaf.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -217,7 +223,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 5:21",
       "text": "He, whose self is unattached to external contacts and findeth joy in the Self, having the self harmonised with the Eternal by yoga, enjoys imperishable bliss.",
-      "shortText": "He… findeth joy in the Self… enjoys imperishable bliss.",
+      "shortText": "One who finds joy in the Self enjoys unending bliss.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -239,7 +246,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 6:17",
       "text": "Yoga killeth out all pain for him who is regulated in eating and amusement, regulated in performing actions, regulated in sleeping and waking.",
-      "shortText": "Yoga killeth out all pain for him who is regulated in eating and amusement…",
+      "shortText": "Yoga ends pain for one moderate in eating, rest and work.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -250,7 +258,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 6:19",
       "text": "As a lamp in a windless place flickereth not, to such is likened the Yogî of subdued thought, absorbed in the yoga of the Self.",
-      "shortText": "As a lamp in a windless place flickereth not, to such is likened the Yogî…",
+      "shortText": "Like a lamp in still air, a calm mind does not flicker.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -261,7 +270,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 6:26",
       "text": "As often as the wavering and unsteady mind goeth forth, so often reining it in, let him bring it under the control of the Self.",
-      "shortText": "As often as the wavering and unsteady mind goeth forth, so often reining it in…",
+      "shortText": "When the restless mind wanders, rein it back to the Self.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -283,7 +293,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 6:32",
       "text": "He who, through the likeness of the Self, O Arjuna, seeth equality in everything, whether pleasant or painful, he is considered a perfect Yogî.",
-      "shortText": "He who… seeth equality in everything, whether pleasant or painful…",
+      "shortText": "Who sees all as equal, in joy or pain, is a true Yogi.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -305,7 +316,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 9:26",
       "text": "He who offereth to Me with devotion a leaf, a flower, a fruit, water, that I accept from the striving self, offered as it is with devotion.",
-      "shortText": "He who offereth to Me with devotion a leaf, a flower, a fruit, water…",
+      "shortText": "A leaf, a flower, fruit or water, offered in love, I accept.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -338,7 +350,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 12:13–14",
       "text": "He who beareth no ill-will to any being, friendly and compassionate, without attachment and egoism, balanced in pleasure and pain, and forgiving, ever content, harmonious, with the self-controlled, resolute, with mind and Reason dedicated to Me, he, My devotee, is dear to Me.",
-      "shortText": "He who beareth no ill-will to any being, friendly and compassionate…",
+      "shortText": "One friendly and kind, with ill will to none, is dear to Me.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -349,7 +362,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 12:15",
       "text": "He from whom the world doth not shrink away, who doth not shrink away from the world, freed from the anxieties of joy, anger, and fear, he is dear to me.",
-      "shortText": "He from whom the world doth not shrink away… he is dear to me.",
+      "shortText": "Untroubling and untroubled by the world, one is dear to Me.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -360,7 +374,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 12:19",
       "text": "Taking equally praise and reproach, silent, wholly content with what cometh, homeless, firm in mind, full of devotion, that man is dear to Me.",
-      "shortText": "Taking equally praise and reproach, silent, wholly content with what cometh…",
+      "shortText": "Equal in praise and blame, ever content, one is dear to Me.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -393,7 +408,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 16:3",
       "text": "Vigour, forgiveness, fortitude, purity, absence of envy and pride—these are his who is born with the divine properties, O Bhârata.",
-      "shortText": "Vigour, forgiveness, fortitude, purity, absence of envy and pride…",
+      "shortText": "Forgiveness, fortitude and purity mark a divine nature.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -415,7 +431,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 17:15",
       "text": "Speech causing no annoyance, truthful, pleasant and beneficial, the practice of the study of the Scriptures, are called the austerity of speech.",
-      "shortText": "Speech causing no annoyance, truthful, pleasant and beneficial…",
+      "shortText": "True, kind, helpful speech is the austerity of speech.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -426,7 +443,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 17:16",
       "text": "Mental happiness, equilibrium, silence, self-control, purity of nature—these are called the austerity of the mind.",
-      "shortText": "Mental happiness, equilibrium, silence, self-control, purity of nature…",
+      "shortText": "Calm, silence and self-control are the mind’s austerity.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -481,7 +499,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 2:12",
       "text": "Nor at any time verily was I not, nor thou, nor these princes of men, nor verily shall we ever cease to be, hereafter.",
-      "shortText": "Nor at any time verily was I not, nor thou… nor verily shall we ever cease to be",
+      "shortText": "Never were you or I not, nor shall we ever cease to be.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -492,7 +511,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 2:13",
       "text": "As the dweller in the body experienceth in the body childhood, youth, old age, so passeth he on to another body; the steadfast one grieveth not thereat.",
-      "shortText": "Childhood, youth, old age… the steadfast one grieveth not thereat.",
+      "shortText": "Youth, age, then a new body; the steadfast do not grieve.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -547,7 +567,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 2:28",
       "text": "Beings are unmanifest in their origin, manifest in their midmost state, O Bhârata, unmanifest likewise are they in dissolution. What room then for lamentation?",
-      "shortText": "Beings are unmanifest in their origin… What room then for lamentation?",
+      "shortText": "Beings come from the unseen and return to it. Why lament?",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -558,7 +579,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 2:29",
       "text": "As marvellous one regardeth him; as marvellous another speaketh thereof; as marvellous another heareth thereof; yet having heard none indeed understandeth.",
-      "shortText": "As marvellous one regardeth him… yet having heard none indeed understandeth.",
+      "shortText": "Some marvel at the Self, some hear of it; none understand.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -602,7 +624,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 2:45",
       "text": "The Vedas deal with the three attributes; be thou above these three attributes, O Arjuna; beyond the pairs of opposites, ever steadfast in purity, careless of possessions, full of the Self.",
-      "shortText": "Beyond the pairs of opposites, ever steadfast in purity… full of the Self.",
+      "shortText": "Rise above opposites; be steady, pure and full of the Self.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -635,7 +658,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 2:52",
       "text": "When thy mind shall escape from this tangle of delusion, then thou shalt rise to indifference as to what has been heard and shall be heard.",
-      "shortText": "When thy mind shall escape from this tangle of delusion…",
+      "shortText": "Free of delusion, you will be untroubled by all you hear.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -646,7 +670,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 2:53",
       "text": "When thy mind, bewildered by the Scriptures, shall stand immovable, fixed in contemplation, then shalt thou attain unto yoga.",
-      "shortText": "When thy mind… shall stand immovable… then shalt thou attain unto yoga.",
+      "shortText": "When your mind is still in contemplation, you reach yoga.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -723,7 +748,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 2:63",
       "text": "From anger proceedeth delusion; from delusion confused memory; from confused memory the destruction of Reason; from destruction of Reason he perishes.",
-      "shortText": "From anger proceedeth delusion; from delusion confused memory…",
+      "shortText": "Anger breeds delusion, confused memory, lost reason, ruin.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -734,7 +760,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 2:64",
       "text": "But the disciplined self, moving among sense-objects with senses free from attraction and repulsion, mastered by the Self, goeth to peace.",
-      "shortText": "The disciplined self, moving among sense-objects… goeth to peace.",
+      "shortText": "Free of attraction and aversion, the disciplined find peace.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -811,7 +838,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 3:6",
       "text": "Who sitteth, controlling the organs of action, but dwelling in his mind on the objects of the senses, that bewildered man is called a hypocrite.",
-      "shortText": "Dwelling in his mind on the objects of the senses… is called a hypocrite.",
+      "shortText": "Still in body but dwelling on desires: that is hypocrisy.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -822,7 +850,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 3:7",
       "text": "But who, controlling the senses by the mind, O Arjuna, with the organs of action without attachment, performeth yoga by action, he is worthy.",
-      "shortText": "Controlling the senses by the mind… performeth yoga by action, he is worthy.",
+      "shortText": "Who masters the senses and acts unattached is worthy.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -855,7 +884,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 3:17",
       "text": "But the man who rejoiceth in the Self, with the Self is satisfied, and is content in the Self, for him verily there is nothing to do…",
-      "shortText": "The man who rejoiceth in the Self… for him verily there is nothing to do",
+      "shortText": "One content in the Self has nothing left that must be done.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -954,7 +984,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 3:34",
       "text": "Affection and aversion for the objects of sense abide in the senses; let none come under the dominion of these two; they are obstructors of the path.",
-      "shortText": "Affection and aversion… they are obstructors of the path.",
+      "shortText": "Liking and dislike lie in the senses; they block the path.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -976,7 +1007,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 3:38",
       "text": "As a flame is enveloped by smoke, as a mirror by dust, as an embryo is wrapped by the amnion, so This is enveloped by it.",
-      "shortText": "As a flame is enveloped by smoke, as a mirror by dust… so This is enveloped",
+      "shortText": "As smoke veils fire and dust a mirror, desire veils wisdom.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -987,7 +1019,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 3:39",
       "text": "Enveloped is wisdom by this constant enemy of the wise in the form of desire, which is insatiable as a flame.",
-      "shortText": "Enveloped is wisdom… in the form of desire, which is insatiable as a flame.",
+      "shortText": "Desire, insatiable as fire, veils the wisdom of the wise.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1009,7 +1042,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 3:43",
       "text": "Thus understanding Him as greater than the Reason, restraining the self by the Self, slay thou, O mighty-armed, the enemy in the form of desire, difficult to overcome.",
-      "shortText": "Restraining the self by the Self… the enemy in the form of desire",
+      "shortText": "Rule the self by the Self and slay desire, the stubborn foe.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1031,7 +1065,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 4:10",
       "text": "Freed from passion, fear and anger, filled with Me, taking refuge in Me, purified in the fire of wisdom, many have entered into My Being.",
-      "shortText": "Freed from passion, fear and anger… purified in the fire of wisdom",
+      "shortText": "Free of passion, fear and anger, many have entered My Being.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1086,7 +1121,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 4:19",
       "text": "Whose works are all free from the moulding of desire, whose actions are burned up by the fire of wisdom, him the wise have called a Sage.",
-      "shortText": "Whose actions are burned up by the fire of wisdom… a Sage.",
+      "shortText": "Whose acts are burned clean by wisdom is called a sage.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1119,7 +1155,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 4:22",
       "text": "Content with whatsoever he obtaineth without effort, free from the pairs of opposites, without envy, balanced in success and failure, though acting he is not bound.",
-      "shortText": "Content with whatsoever he obtaineth without effort… he is not bound.",
+      "shortText": "Content and even in success or failure, one acts unbound.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1130,7 +1167,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 4:23",
       "text": "Of one with attachment dead, harmonious, with his thoughts established in wisdom, his works sacrifices, all action melts away.",
-      "shortText": "Of one with attachment dead… all action melts away.",
+      "shortText": "For one unattached and wise, all action melts away.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1141,7 +1179,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 4:24",
       "text": "The Eternal the oblation, the Eternal the clarified butter, are offered in the Eternal the fire by the Eternal; unto the Eternal verily shall he go who in his action meditateth wholly upon the Eternal.",
-      "shortText": "The Eternal the oblation, the Eternal the clarified butter…",
+      "shortText": "Who sees the Eternal in every act shall go to the Eternal.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1218,7 +1257,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 4:41",
       "text": "He who hath renounced actions by yoga, who hath cloven asunder doubt by wisdom, who is ruled by the Self, actions do not bind him, O Dhananjaya.",
-      "shortText": "Who hath cloven asunder doubt by wisdom… actions do not bind him",
+      "shortText": "Who cuts doubt with wisdom is not bound by actions.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1229,7 +1269,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 4:42",
       "text": "Therefore, with the sword of the wisdom of the Self cleaving asunder this ignorance-born doubt dwelling in thy heart, be established in yoga. Stand up, O Bhârata.",
-      "shortText": "With the sword of the wisdom of the Self cleaving asunder… doubt",
+      "shortText": "With wisdom’s sword cut through your doubt, and stand up.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1295,7 +1336,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 5:11",
       "text": "Yogis, having abandoned attachment, perform action only by the body, by the mind, by the Reason, and even by the senses, for the purification of the self.",
-      "shortText": "Yogis… perform action… for the purification of the self.",
+      "shortText": "Yogis act without attachment, to purify the self.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1306,7 +1348,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 5:12",
       "text": "The harmonised man, having abandoned the fruit of action, attaineth to the eternal Peace; the non-harmonised, impelled by desire, attached to fruit, are bound.",
-      "shortText": "The harmonised man, having abandoned the fruit of action, attaineth… Peace",
+      "shortText": "Letting go of the fruits of action, the steady find peace.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1350,7 +1393,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 5:17",
       "text": "Thinking on That, merged in That, established in That, solely devoted to That, they go whence there is no return, their sins dispelled by wisdom.",
-      "shortText": "Thinking on That, merged in That, established in That…",
+      "shortText": "Wholly devoted to That, they go where there is no return.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1361,7 +1405,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 5:18",
       "text": "Sages look equally on a Brâhmana adorned with learning and humility, a cow, an elephant, and even a dog and an outcaste.",
-      "shortText": "Sages look equally on a Brâhmana… a cow, an elephant, and even a dog",
+      "shortText": "Sages look equally on the learned, a cow, and a dog.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1383,7 +1428,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 5:20",
       "text": "With Reason firm, unperplexed, the knower of the Eternal established in the Eternal, neither rejoiceth on obtaining what is pleasant, nor sorroweth on obtaining what is unpleasant.",
-      "shortText": "Neither rejoiceth on obtaining what is pleasant, nor sorroweth…",
+      "shortText": "Rooted in the Eternal, one neither exults nor grieves.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1405,7 +1451,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 5:23",
       "text": "He who is able to endure here on earth, ere he be liberated from the body, the force born from desire and passion, he is harmonised, he is a happy man.",
-      "shortText": "He who is able to endure… the force born from desire and passion… is a happy man",
+      "shortText": "Who withstands desire and passion in this life is happy.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1449,7 +1496,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 5:28",
       "text": "With senses, mind, and Reason ever controlled, solely pursuing liberation, the Sage, having for ever cast away desire, fear and passion, verily is liberated.",
-      "shortText": "With senses, mind, and Reason ever controlled… verily is liberated.",
+      "shortText": "Senses mastered, free of desire and fear, the sage is free.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1471,7 +1519,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 6:1",
       "text": "He that performeth such action as his duty, independently of the fruit of action, he is an ascetic, he is a Yogî, not he that is without fire, and without rites.",
-      "shortText": "He that performeth such action as his duty, independently of the fruit…",
+      "shortText": "Who does their duty without seeking reward is a true Yogi.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1504,7 +1553,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 6:6",
       "text": "The Self is the friend of the self of him in whom the self by the Self is vanquished; but to the unsubdued self the Self verily becometh hostile as an enemy.",
-      "shortText": "The Self is the friend of the self of him in whom the self… is vanquished",
+      "shortText": "The Self is friend to the self-mastered, foe to the unruly.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1515,7 +1565,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 6:7",
       "text": "The higher Self of him who is Self-controlled and peaceful is uniform in cold and heat, pleasure and pain, as well as in honour and dishonour.",
-      "shortText": "Uniform in cold and heat, pleasure and pain… in honour and dishonour.",
+      "shortText": "The calm are the same in heat and cold, praise and blame.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1559,7 +1610,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 6:15",
       "text": "The Yogî ever united thus with the Self, with the mind controlled, goeth to Peace, to the supreme Bliss that abideth in Me.",
-      "shortText": "The Yogî ever united thus with the Self… goeth to Peace",
+      "shortText": "United with the Self, the Yogi finds peace and bliss in Me.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1581,7 +1633,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 6:18",
       "text": "When his subdued thought is fixed on the Self, free from longing after all desirable things, then it is said, \"he is harmonised.\"",
-      "shortText": "Free from longing after all desirable things… \"he is harmonised.\"",
+      "shortText": "Thought fixed on the Self, free of longing: this is harmony.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1592,7 +1645,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 6:23",
       "text": "That should be known by the name of yoga, this disconnection from the union with pain. This yoga must be clung to with a firm conviction and with undesponding mind.",
-      "shortText": "That should be known by the name of yoga, this disconnection from… pain.",
+      "shortText": "Yoga is freedom from pain; hold to it with firm resolve.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1625,7 +1679,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 6:30",
       "text": "He who seeth Me everywhere, and seeth everything in Me, of him will I never lose hold, and he shall never lose hold of Me.",
-      "shortText": "He who seeth Me everywhere, and seeth everything in Me…",
+      "shortText": "Who sees Me everywhere and all in Me is never lost to Me.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1724,7 +1779,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 7:8",
       "text": "I the sapidity in waters, O son of Kuntî, I the radiance in moon and sun; the Word of Power in all the Vedas, sound in ether, and virility in men…",
-      "shortText": "I the sapidity in waters… I the radiance in moon and sun",
+      "shortText": "I am the taste in water, the light of the moon and sun.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1768,7 +1824,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 7:14",
       "text": "This divine illusion of Mine, caused by the qualities, is hard to pierce; they who come to Me, they cross over this illusion.",
-      "shortText": "This divine illusion of Mine… they who come to Me, they cross over",
+      "shortText": "My illusion is hard to pierce; those who seek Me cross it.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1801,7 +1858,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 7:21",
       "text": "Any devotee who seeketh to worship with faith any such aspect, I verily bestow the unswerving faith of that man.",
-      "shortText": "Any devotee who seeketh to worship with faith any such aspect…",
+      "shortText": "Whatever form one worships in faith, I make that faith firm.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1823,7 +1881,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 7:27",
       "text": "By the delusion of the pairs of opposites, sprung from attraction and repulsion, O Bhârata, all beings walk this universe wholly deluded, O Parantapa.",
-      "shortText": "By the delusion of the pairs of opposites… all beings walk this universe",
+      "shortText": "Deluded by likes and dislikes, all beings wander lost.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1834,7 +1893,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 8:5",
       "text": "And he who, casting off the body, goeth forth thinking upon Me only at the time of the end, he entereth into My being: there is no doubt of that.",
-      "shortText": "He who… goeth forth thinking upon Me… entereth into My being",
+      "shortText": "Whoever dies thinking of Me alone enters into My being.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1878,7 +1938,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 8:14",
       "text": "He who constantly thinketh upon Me, not thinking ever of another, of him I am easily reached, O Pârtha, of this ever-harmonised Yogî.",
-      "shortText": "He who constantly thinketh upon Me… of him I am easily reached",
+      "shortText": "To one who thinks of Me constantly, I am easily reached.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1900,7 +1961,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 8:22",
       "text": "He, the highest Spirit, O Pârtha, may be reached by unswerving devotion to Him alone, in whom all beings abide, by whom all This is pervaded.",
-      "shortText": "He, the highest Spirit… may be reached by unswerving devotion",
+      "shortText": "The highest Spirit is reached through devotion to Him alone.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1922,7 +1984,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 9:6",
       "text": "As the mighty air everywhere moving is rooted in the Ether, so all beings rest rooted in Me—thus know thou.",
-      "shortText": "As the mighty air everywhere moving is rooted in the Ether…",
+      "shortText": "As the air rests in the sky, so all beings rest in Me.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -1977,7 +2040,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 9:23",
       "text": "Even the devotees of other Shining Ones, who worship full of faith, they also worship Me, O son of Kuntî, though contrary to the ancient rule.",
-      "shortText": "Even the devotees of other Shining Ones… they also worship Me",
+      "shortText": "Those who worship other gods in faith also worship Me.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -2043,7 +2107,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 10:4–5",
       "text": "Reason, wisdom, non-illusion, forgiveness, truth, self-restraint, calmness, pleasure, pain, existence, non-existence, fear, and also courage, harmlessness, equanimity, content, austerity, almsgiving, fame and obloquy are the various characteristics of beings issuing from Me.",
-      "shortText": "Reason, wisdom, non-illusion, forgiveness, truth, self-restraint, calmness…",
+      "shortText": "Reason, truth, joy, fear, courage: all these come from Me.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -2065,7 +2130,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 10:9",
       "text": "Mindful of Me, their life hidden in Me, illumining each other, ever conversing about Me, they are content and joyful.",
-      "shortText": "Illumining each other… they are content and joyful.",
+      "shortText": "Minds on Me, lighting one another, they live in joy.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -2076,7 +2142,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 10:10",
       "text": "To these, ever harmonious, worshipping in love, I give the yoga of discrimination by which they come unto Me.",
-      "shortText": "To these… worshipping in love, I give the yoga of discrimination",
+      "shortText": "To those who worship in love I give insight to reach Me.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -2142,7 +2209,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 10:41",
       "text": "Whatsoever is glorious, good, beautiful, and mighty, understand thou that to go forth from a fragment of My splendour.",
-      "shortText": "Whatsoever is glorious, good, beautiful, and mighty… a fragment of My splendour.",
+      "shortText": "All that is glorious and good is a spark of My splendour.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -2164,7 +2232,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 11:12",
       "text": "If the splendour of a thousand suns were to blaze out together in the sky, that might resemble the glory of that Mahâtman.",
-      "shortText": "If the splendour of a thousand suns were to blaze out together in the sky…",
+      "shortText": "A thousand suns ablaze at once might match the Lord’s glory.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -2340,7 +2409,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 13:2",
       "text": "This body, son of Kuntî, is called the Field; that which knoweth it is called the Knower of the Field by the Sages.",
-      "shortText": "This body… is called the Field; that which knoweth it is called the Knower",
+      "shortText": "The body is the Field; the one who knows it, the Knower.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -2373,7 +2443,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 13:12",
       "text": "Constancy in the wisdom of the Self, understanding of the object of essential wisdom; that is declared to be the Wisdom; all against it is ignorance.",
-      "shortText": "Constancy in the wisdom of the Self… that is declared to be the Wisdom",
+      "shortText": "Knowing the Self is true wisdom; all else is ignorance.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -2461,7 +2532,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 13:34",
       "text": "As the one sun illumineth the whole earth, so the Lord of the Field illumineth the whole Field, O Bhârata.",
-      "shortText": "As the one sun illumineth the whole earth…",
+      "shortText": "As one sun lights all the earth, the Lord lights the Field.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -2494,7 +2566,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 14:19",
       "text": "When the Seer perceiveth no agent other than the qualities, and knoweth That which is higher than the qualities, he entereth into My Nature.",
-      "shortText": "When the Seer perceiveth no agent other than the qualities…",
+      "shortText": "Who sees nature as the doer, and That beyond it, enters Me.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -2516,7 +2589,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 14:23",
       "text": "He who, seated as a neutral, is unshaken by the qualities; who, saying, \"The qualities revolve,\" standeth apart immovable.",
-      "shortText": "Unshaken by the qualities… standeth apart immovable.",
+      "shortText": "Unmoved by nature’s play, the wise one stands apart.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -2527,7 +2601,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 14:24",
       "text": "Balanced in pleasure and pain, self-reliant, to whom a lump of earth, a rock and gold are alike, the same to loved and unloved, firm, the same in censure and in praise…",
-      "shortText": "Balanced in pleasure and pain, self-reliant… the same in censure and in praise",
+      "shortText": "Equal in pleasure and pain, one sees rock and gold as alike.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -2549,7 +2624,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 14:26",
       "text": "And he who serveth Me exclusively by the Yoga of devotion, he, crossing beyond the qualities, he is fit to become the Eternal.",
-      "shortText": "He who serveth Me exclusively by the Yoga of devotion…",
+      "shortText": "Who serves Me devotedly rises beyond nature to the Eternal.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -2604,7 +2680,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 15:7",
       "text": "A portion of Mine own Self, transformed in the world of life into an immortal Spirit, draweth round itself the senses of which the mind is the sixth, veiled in matter.",
-      "shortText": "A portion of Mine own Self… into an immortal Spirit",
+      "shortText": "A part of My own Self lives in all as the immortal spirit.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -2626,7 +2703,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 15:10",
       "text": "The deluded do not perceive (Him) when He departeth or stayeth or enjoyeth, swayed by the qualities; the wisdom-eyed perceive.",
-      "shortText": "The deluded do not perceive (Him)… the wisdom-eyed perceive.",
+      "shortText": "The deluded do not see the Spirit; the wise-eyed do.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -2670,7 +2748,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 15:19",
       "text": "He who undeluded knoweth Me thus as the Supreme Spirit, he, all-knowing, worshippeth Me with his whole being, O Bhârata.",
-      "shortText": "He who undeluded knoweth Me… worshippeth Me with his whole being",
+      "shortText": "Whoever truly knows Me worships Me with their whole being.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -2692,7 +2771,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 16:1",
       "text": "Fearlessness, cleanness of life, steadfastness in the Yoga of wisdom, almsgiving, self-restraint and sacrifice and study of the Scriptures, austerity and straightforwardness…",
-      "shortText": "Fearlessness, cleanness of life… almsgiving, self-restraint",
+      "shortText": "Fearlessness, pure living, generosity and self-restraint.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -2703,7 +2783,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 16:22",
       "text": "A man liberated from these three gates of darkness, O son of Kunti, accomplisheth his own welfare, and thus reacheth the highest goal.",
-      "shortText": "A man liberated from these three gates of darkness… reacheth the highest goal.",
+      "shortText": "Freed from desire, anger and greed, one reaches the goal.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -2769,7 +2850,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 17:17",
       "text": "This threefold austerity, performed by men with the utmost faith, without desire for fruit, harmonised, is said to be pure.",
-      "shortText": "This threefold austerity… without desire for fruit… is said to be pure.",
+      "shortText": "Discipline done in faith, seeking no reward, is pure.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -2791,7 +2873,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 17:28",
       "text": "Whatsoever is wrought without faith, oblation, gift, austerity, or other deed, \"Asat\" it is called, O Pârtha; it is nought, here or hereafter.",
-      "shortText": "Whatsoever is wrought without faith… \"Asat\" it is called",
+      "shortText": "What is done without faith is nothing, here or hereafter.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -2835,7 +2918,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 18:9",
       "text": "He who performeth a prescribed action, saying, \"it ought to be done,\" O Arjuna, relinquishing attachment and also fruit, that relinquishment is regarded as pure.",
-      "shortText": "Saying, \"it ought to be done,\"… relinquishing attachment and also fruit",
+      "shortText": "Duty done because it should be, without attachment, is pure.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -2912,7 +2996,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 18:33",
       "text": "The unwavering firmness by which, through Yoga, one restraineth the activity of the mind, of the life breaths and of the sense-organs, that firmness, O Pârtha, is pure.",
-      "shortText": "The unwavering firmness by which… one restraineth the activity of the mind",
+      "shortText": "Firmness that steadies mind, breath and senses is pure.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -2978,7 +3063,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 18:53",
       "text": "Having cast aside egoism, violence, arrogance, desire, wrath, covetousness, selfless and peaceful—he is fit to become the Eternal.",
-      "shortText": "Having cast aside egoism… selfless and peaceful",
+      "shortText": "Free of ego, desire and greed, one is fit for the Eternal.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -3077,7 +3163,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 18:65",
       "text": "Merge thy mind in Me, be my devotee, sacrifice to Me, prostrate thyself before Me, thou shalt come even to Me. I pledge thee My troth; thou art dear to Me.",
-      "shortText": "Merge thy mind in Me… I pledge thee My troth; thou art dear to Me.",
+      "shortText": "Fix your mind on Me and come to Me. You are dear to Me.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"
@@ -3099,7 +3186,8 @@
       "scripture": "Bhagavad Gita",
       "reference": "Bhagavad Gita 18:78",
       "text": "Wherever is Krishna, Yoga's Lord, wherever is Pârtha, the archer, assured are there prosperity, victory and happiness. So I think.",
-      "shortText": "Wherever is Krishna, Yoga's Lord… assured are there prosperity, victory",
+      "shortText": "Where Krishna and Arjuna are, there is victory and joy.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Annie Besant"

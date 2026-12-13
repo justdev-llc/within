@@ -10,6 +10,9 @@ struct Teaching: Codable, Hashable, Identifiable {
     let contentType: String
     let language: String
     let attribution: String?
+    /// `shortText` is a summary, not the passage's own words; the widget
+    /// credits it as "After <reference>".
+    var shortSummary: Bool? = nil
 }
 
 private struct TeachingLibrary: Codable {

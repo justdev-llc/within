@@ -85,7 +85,8 @@
       "scripture": "Quran",
       "reference": "Quran 3:134",
       "text": "Those who spend (of that which Allah hath given them) in ease and in adversity, those who control their wrath and are forgiving toward mankind; Allah loveth the good…",
-      "shortText": "Those who… control their wrath and are forgiving toward mankind.",
+      "shortText": "Allah loves those who curb their anger and forgive others.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -338,7 +339,8 @@
       "scripture": "Quran",
       "reference": "Quran 42:43",
       "text": "And verily whoso is patient and forgiveth - lo! that, verily, is (of) the steadfast heart of things.",
-      "shortText": "Whoso is patient and forgiveth… is (of) the steadfast heart of things.",
+      "shortText": "Whoever is patient and forgives shows a steadfast heart.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -360,7 +362,8 @@
       "scripture": "Quran",
       "reference": "Quran 49:13",
       "text": "O mankind! Lo! We have created you male and female, and have made you nations and tribes that ye may know one another. Lo! the noblest of you, in the sight of Allah, is the best in conduct. Lo! Allah is Knower, Aware.",
-      "shortText": "We… have made you nations and tribes that ye may know one another.",
+      "shortText": "We made you nations and tribes so you may know one another.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -393,7 +396,8 @@
       "scripture": "Quran",
       "reference": "Quran 57:23",
       "text": "That ye grieve not for the sake of that which hath escaped you, nor yet exult because of that which hath been given. Allah loveth not all prideful boasters…",
-      "shortText": "That ye grieve not for the sake of that which hath escaped you…",
+      "shortText": "Grieve not for what escaped you, nor exult in what is given.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -668,7 +672,8 @@
       "scripture": "Quran",
       "reference": "Quran 2:274",
       "text": "Those who spend their wealth by night and day, by stealth and openly, verily their reward is with their Lord, and there shall no fear come upon them neither shall they grieve.",
-      "shortText": "Those who spend their wealth by night and day, by stealth and openly…",
+      "shortText": "Those who give by night and day are rewarded by their Lord.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -866,7 +871,8 @@
       "scripture": "Quran",
       "reference": "Quran 3:190",
       "text": "Lo! In the creation of the heavens and the earth and (in) the difference of night and day are tokens (of His Sovereignty) for men of understanding…",
-      "shortText": "In the creation of the heavens and the earth… are tokens…",
+      "shortText": "In heaven, earth, night and day are signs for the wise.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -877,7 +883,8 @@
       "scripture": "Quran",
       "reference": "Quran 3:193",
       "text": "Our Lord! Lo! we have heard a crier calling unto Faith: \"Believe ye in your Lord!\" So we believed. Our Lord! Therefor forgive us our sins, and remit from us our evil deeds, and make us die the death of the righteous.",
-      "shortText": "Our Lord!… forgive us our sins… and make us die the death of the righteous.",
+      "shortText": "Our Lord! Forgive us; let us die the death of the righteous.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -899,7 +906,8 @@
       "scripture": "Quran",
       "reference": "Quran 4:1",
       "text": "O mankind! Be careful of your duty to your Lord Who created you from a single soul and from it created its mate and from them twain hath spread abroad a multitude of men and women…",
-      "shortText": "Your Lord Who created you from a single soul…",
+      "shortText": "Be mindful of your Lord, Who created you from a single soul.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -987,7 +995,8 @@
       "scripture": "Quran",
       "reference": "Quran 4:148",
       "text": "Allah loveth not the utterance of harsh speech save by one who hath been wronged. Allah is ever Hearer, Knower.",
-      "shortText": "Allah loveth not the utterance of harsh speech…",
+      "shortText": "Allah loves not harsh words, save from one who is wronged.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -998,7 +1007,8 @@
       "scripture": "Quran",
       "reference": "Quran 4:149",
       "text": "If ye do good openly or keep it secret, or forgive evil, lo! Allah is ever Forgiving, Powerful.",
-      "shortText": "If ye do good openly or keep it secret, or forgive evil…",
+      "shortText": "Do good openly or in secret, forgive; Allah is Forgiving.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -1141,7 +1151,8 @@
       "scripture": "Quran",
       "reference": "Quran 7:23",
       "text": "They said: Our Lord! We have wronged ourselves. If thou forgive us not and have not mercy on us, surely we are of the lost!",
-      "shortText": "Our Lord! We have wronged ourselves. If thou forgive us not…",
+      "shortText": "Our Lord! We have wronged ourselves. Forgive us, have mercy.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -1240,7 +1251,8 @@
       "scripture": "Quran",
       "reference": "Quran 8:2",
       "text": "They only are the (true) believers whose hearts feel fear when Allah is mentioned, and when His revelations are recited unto them they increase their faith, and who trust in their Lord…",
-      "shortText": "Whose hearts feel fear when Allah is mentioned… and who trust in their Lord.",
+      "shortText": "True believers fear at Allah’s name and trust in their Lord.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -1383,7 +1395,8 @@
       "scripture": "Quran",
       "reference": "Quran 10:57",
       "text": "O mankind! There hath come unto you an exhortation from your Lord, a balm for that which is in the breasts, a guidance and a mercy for believers.",
-      "shortText": "A balm for that which is in the breasts, a guidance and a mercy…",
+      "shortText": "Your Lord sends a balm for hearts, a guidance and a mercy.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -1548,7 +1561,8 @@
       "scripture": "Quran",
       "reference": "Quran 13:11",
       "text": "Lo! Allah changeth not the condition of a folk until they (first) change that which is in their hearts…",
-      "shortText": "Allah changeth not the condition of a folk until they… change…",
+      "shortText": "Allah changes not a people till they change their hearts.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -1559,7 +1573,8 @@
       "scripture": "Quran",
       "reference": "Quran 13:22",
       "text": "Such as persevere in seeking their Lord's Countenance and are regular in prayer and spend of that which We bestow upon them secretly and openly, and overcome evil with good. Theirs will be the sequel of the (heavenly) Home…",
-      "shortText": "Such as persevere in seeking their Lord's Countenance… overcome evil with good.",
+      "shortText": "The heavenly Home awaits those who overcome evil with good.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -1614,7 +1629,8 @@
       "scripture": "Quran",
       "reference": "Quran 14:24–25",
       "text": "Seest thou not how Allah coineth a similitude: A goodly saying, as a goodly tree, its root set firm, its branches reaching into heaven, giving its fruit at every season by permission of its Lord? Allah coineth the similitudes for mankind in order that they may reflect.",
-      "shortText": "A goodly saying, as a goodly tree, its root set firm…",
+      "shortText": "A good word is a good tree, firm-rooted, reaching to heaven.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -1702,7 +1718,8 @@
       "scripture": "Quran",
       "reference": "Quran 16:69",
       "text": "Then eat of all fruits, and follow the ways of thy Lord, made smooth (for thee). There cometh forth from their bellies a drink divers of hues, wherein is healing for mankind. Lo! herein is indeed a portent for people who reflect.",
-      "shortText": "There cometh forth from their bellies a drink… wherein is healing for mankind.",
+      "shortText": "From bees comes a drink of many hues, healing for mankind.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -1790,7 +1807,8 @@
       "scripture": "Quran",
       "reference": "Quran 17:23",
       "text": "Thy Lord hath decreed, that ye worship none save Him, and (that ye show) kindness to parents. If one of them or both of them attain old age with thee, say not \"Fie\" unto them nor repulse them, but speak unto them a gracious word.",
-      "shortText": "Kindness to parents… speak unto them a gracious word.",
+      "shortText": "Show kindness to your parents and speak to them graciously.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -1823,7 +1841,8 @@
       "scripture": "Quran",
       "reference": "Quran 17:28",
       "text": "But if thou turn away from them, seeking mercy from thy Lord, for which thou hopest, then speak unto them a reasonable word.",
-      "shortText": "Seeking mercy from thy Lord… speak unto them a reasonable word.",
+      "shortText": "Even when you turn away, speak to them a reasonable word.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -1988,7 +2007,8 @@
       "scripture": "Quran",
       "reference": "Quran 18:109",
       "text": "Say: Though the sea became ink for the Words of my Lord, verily the sea would be used up before the words of my Lord were exhausted, even though We brought the like thereof to help.",
-      "shortText": "Though the sea became ink for the Words of my Lord…",
+      "shortText": "Were the sea ink, it would run dry before my Lord’s words.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -1999,7 +2019,8 @@
       "scripture": "Quran",
       "reference": "Quran 18:110",
       "text": "Say: I am only a mortal like you. My Lord inspireth in me that your God is only One God. And whoever hopeth for the meeting with his Lord, let him do righteous work, and make none sharer of the worship due unto his Lord.",
-      "shortText": "Let him do righteous work…",
+      "shortText": "Whoever hopes to meet his Lord, let him do righteous work.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -2219,7 +2240,8 @@
       "scripture": "Quran",
       "reference": "Quran 22:35",
       "text": "Whose hearts fear when Allah is mentioned, and the patient of whatever may befall them, and those who establish worship and who spend of that We have bestowed on them.",
-      "shortText": "The patient of whatever may befall them…",
+      "shortText": "They bear with patience whatever may befall them.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -2285,7 +2307,8 @@
       "scripture": "Quran",
       "reference": "Quran 23:60",
       "text": "And those who give that which they give with hearts afraid because they are about to return unto their Lord…",
-      "shortText": "Those who give that which they give with hearts afraid…",
+      "shortText": "They give in fear, for they will return to their Lord.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -2340,7 +2363,8 @@
       "scripture": "Quran",
       "reference": "Quran 24:41",
       "text": "Hast thou not seen that Allah, He it is Whom all who are in the heavens and the earth praise, and the birds in their flight? Of each He knoweth verily the worship and the praise; and Allah is Aware of what they do.",
-      "shortText": "Of each He knoweth verily the worship and the praise…",
+      "shortText": "Heaven, earth and birds in flight praise Him; He knows each.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -2362,7 +2386,8 @@
       "scripture": "Quran",
       "reference": "Quran 25:62",
       "text": "And He it is Who hath appointed night and day in succession, for him who desireth to remember, or desireth thankfulness.",
-      "shortText": "Night and day in succession, for him who desireth to remember…",
+      "shortText": "He set night and day in turn for those who would remember.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -2384,7 +2409,8 @@
       "scripture": "Quran",
       "reference": "Quran 25:67",
       "text": "And those who, when they spend, are neither prodigal nor grudging; and there is ever a firm station between the two…",
-      "shortText": "When they spend, are neither prodigal nor grudging…",
+      "shortText": "When they spend, they are neither wasteful nor stingy.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -2692,7 +2718,8 @@
       "scripture": "Quran",
       "reference": "Quran 30:41",
       "text": "Corruption doth appear on land and sea because of (the evil) which men's hands have done, that He may make them taste a part of that which they have done, in order that they may return.",
-      "shortText": "Corruption doth appear on land and sea because of (the evil) which men's hands…",
+      "shortText": "Corruption appears on land and sea through men’s own deeds.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -2791,7 +2818,8 @@
       "scripture": "Quran",
       "reference": "Quran 31:22",
       "text": "Whosoever surrendereth his purpose to Allah while doing good, he verily hath grasped the firm hand-hold. Unto Allah belongeth the sequel of all things.",
-      "shortText": "Whosoever surrendereth his purpose to Allah while doing good… the firm hand-hold",
+      "shortText": "Who yields to Allah while doing good holds a firm handhold.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -2802,7 +2830,8 @@
       "scripture": "Quran",
       "reference": "Quran 32:9",
       "text": "Then He fashioned him and breathed into him of His Spirit; and appointed for you hearing and sight and hearts. Small thanks give ye!",
-      "shortText": "And breathed into him of His Spirit; and appointed for you hearing and sight…",
+      "shortText": "He breathed His Spirit into man and gave you ears and eyes.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -2813,7 +2842,8 @@
       "scripture": "Quran",
       "reference": "Quran 32:16–17",
       "text": "Who forsake their beds to cry unto their Lord in fear and hope, and spend of that We have bestowed on them. No soul knoweth what is kept hid for them of joy, as a reward for what they used to do.",
-      "shortText": "Who forsake their beds to cry unto their Lord in fear and hope…",
+      "shortText": "They leave their beds to call their Lord in fear and hope.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -2846,7 +2876,8 @@
       "scripture": "Quran",
       "reference": "Quran 33:43",
       "text": "He it is Who blesseth you, and His angels (bless you), that He may bring you forth from darkness unto light; and He is ever Merciful to the believers.",
-      "shortText": "That He may bring you forth from darkness unto light…",
+      "shortText": "He blesses you, to bring you out of darkness into light.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -2989,7 +3020,8 @@
       "scripture": "Quran",
       "reference": "Quran 38:29",
       "text": "(This is) a Scripture that We have revealed unto thee, full of blessing, that they may ponder its revelations, and that men of understanding may reflect.",
-      "shortText": "A Scripture… full of blessing, that they may ponder its revelations…",
+      "shortText": "We revealed a blessed Scripture, that they may ponder it.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -3198,7 +3230,8 @@
       "scripture": "Quran",
       "reference": "Quran 42:37",
       "text": "And those who shun the worst of sins and indecencies and, when they are wroth, forgive…",
-      "shortText": "Those who shun the worst of sins… and, when they are wroth, forgive.",
+      "shortText": "They shun the worst of sins, and when angered, they forgive.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -3209,7 +3242,8 @@
       "scripture": "Quran",
       "reference": "Quran 42:38",
       "text": "And those who answer the call of their Lord and establish worship, and whose affairs are a matter of counsel, and who spend of what We have bestowed on them…",
-      "shortText": "Whose affairs are a matter of counsel…",
+      "shortText": "They answer their Lord and settle their affairs by counsel.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -3286,7 +3320,8 @@
       "scripture": "Quran",
       "reference": "Quran 51:17–19",
       "text": "They used to sleep but little of the night, and ere the dawning of each day would seek forgiveness, and in their wealth the beggar and the outcast had due share.",
-      "shortText": "And ere the dawning of each day would seek forgiveness…",
+      "shortText": "They slept little and sought forgiveness before each dawn.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -3352,7 +3387,8 @@
       "scripture": "Quran",
       "reference": "Quran 53:42–44",
       "text": "And that thy Lord, He is the goal; and that He it is who maketh laugh, and maketh weep, and that He it is Who giveth death and giveth life…",
-      "shortText": "That thy Lord, He is the goal… He it is who maketh laugh, and maketh weep",
+      "shortText": "Your Lord is the goal; from Him come laughter and tears.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -3495,7 +3531,8 @@
       "scripture": "Quran",
       "reference": "Quran 59:23",
       "text": "He is Allah, than Whom there is no other God, the Sovereign Lord, the Holy One, Peace, the Keeper of Faith, the Guardian, the Majestic, the Compeller, the Superb. Glorified be Allah from all that they ascribe as partner (unto Him).",
-      "shortText": "The Sovereign Lord, the Holy One, Peace, the Keeper of Faith…",
+      "shortText": "He is Allah: the Sovereign, the Holy, Peace, the Guardian.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -3594,7 +3631,8 @@
       "scripture": "Quran",
       "reference": "Quran 67:1–2",
       "text": "Blessed is He in Whose hand is the Sovereignty, and, He is Able to do all things. Who hath created life and death that He may try you which of you is best in conduct; and He is the Mighty, the Forgiving…",
-      "shortText": "Who hath created life and death that He may try you which of you is best…",
+      "shortText": "He created life and death to test who is best in conduct.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -3726,7 +3764,8 @@
       "scripture": "Quran",
       "reference": "Quran 79:40–41",
       "text": "But as for him who feared to stand before his Lord and restrained his soul from lust, lo! the Garden will be his home.",
-      "shortText": "Him who feared to stand before his Lord… the Garden will be his home.",
+      "shortText": "Who fears his Lord and curbs desire will have the Garden.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -3737,7 +3776,8 @@
       "scripture": "Quran",
       "reference": "Quran 82:6–8",
       "text": "O man! What hath made thee careless concerning thy Lord, the Bountiful, Who created thee, then fashioned, then proportioned thee? Into whatsoever form He will, He casteth thee.",
-      "shortText": "Thy Lord, the Bountiful, Who created thee, then fashioned…",
+      "shortText": "What has made you careless of your Lord, the Bountiful?",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -3748,7 +3788,8 @@
       "scripture": "Quran",
       "reference": "Quran 84:6",
       "text": "Thou, verily, O man, art working toward thy Lord a work which thou wilt meet (in His presence).",
-      "shortText": "O man, art working toward thy Lord a work which thou wilt meet…",
+      "shortText": "O man, you toil toward your Lord, and you will meet Him.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -3847,7 +3888,8 @@
       "scripture": "Quran",
       "reference": "Quran 91:7–10",
       "text": "And a soul and Him Who perfected it and inspired it (with conscience of) what is wrong for it and (what is) right for it. He is indeed successful who causeth it to grow, and he is indeed a failure who stunteth it.",
-      "shortText": "He is indeed successful who causeth it to grow…",
+      "shortText": "Who makes the soul grow succeeds; who stunts it fails.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"
@@ -3869,7 +3911,8 @@
       "scripture": "Quran",
       "reference": "Quran 92:18–21",
       "text": "Who giveth his wealth that he may grow (in goodness). And none hath with him any favour for reward, except as seeking (to fulfil) the purpose of his Lord Most High. He verily will be content.",
-      "shortText": "Seeking… the purpose of his Lord Most High. He verily will be content.",
+      "shortText": "Who gives only to seek his Lord’s purpose will be content.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by Marmaduke Pickthall"

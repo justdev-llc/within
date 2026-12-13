@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:within/app/within_app.dart';
 import 'package:within/models/my_quote.dart';
+import 'package:within/models/teaching.dart';
 import 'package:within/models/tradition.dart';
 import 'package:within/screens/my_quotes_screen.dart';
 import 'package:within/services/auth_service.dart';
@@ -108,7 +109,27 @@ void main() {
       expect(const MyQuotes().isBlank, isTrue);
     });
 
-    test('one thing is pinned at a time', () {
+    test('a pinned summary is still credited as one', () {
+      const teaching = Teaching(
+        id: 'quran_999',
+        tradition: 'islam',
+        scripture: 'Quran',
+        reference: 'Quran 6:96',
+        text: 'He is the Cleaver of the Daybreak…',
+        shortText: 'He brings the dawn and made the night for rest.',
+        contentType: ContentType.translationExcerpt,
+        language: 'en',
+        attribution: 'Translated by Marmaduke Pickthall',
+        shortIsSummary: true,
+      );
+      final read = MyQuotes.decode(
+        const MyQuotes().pinTeaching(teaching).encode(),
+      );
+      expect(read.pinnedTeaching?.shortIsSummary, isTrue);
+      expect(read.pinnedTeaching?.shortReference, 'After Quran 6:96');
+    });
+
+        test('one thing is pinned at a time', () {
       final teaching = _book(Tradition.motivation).forDate(DateTime(2026));
       final quotes = const MyQuotes().add(_first).add(_second);
 

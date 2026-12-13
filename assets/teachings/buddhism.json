@@ -431,7 +431,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 13",
       "text": "As rain breaks through an ill-thatched house, passion will break through an unreflecting mind.",
-      "shortText": "As rain… an ill-thatched house, passion will break through an unreflecting mind.",
+      "shortText": "Passion breaks through an unreflecting mind like rain.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -464,7 +465,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 19",
       "text": "The thoughtless man, even if he can recite a large portion (of the law), but is not a doer of it, has no share in the priesthood, but is like a cowherd counting the cows of others.",
-      "shortText": "The thoughtless man… is like a cowherd counting the cows of others.",
+      "shortText": "Who recites the teaching but does not live it has no share.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -475,7 +477,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 20",
       "text": "The follower of the law, even if he can recite only a small portion (of the law), but, having forsaken passion and hatred and foolishness, possesses true knowledge and serenity of mind, he, caring for nothing in this world or that to come, has indeed a share in the priesthood.",
-      "shortText": "Having forsaken passion and hatred and foolishness… serenity of mind",
+      "shortText": "Free of passion, hate and folly, one finds wisdom and calm.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -552,7 +555,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 31",
       "text": "A Bhikshu (mendicant) who delights in earnestness, who looks with fear on thoughtlessness, moves about like fire, burning all his fetters, small or large.",
-      "shortText": "A Bhikshu… who delights in earnestness… moves about like fire",
+      "shortText": "A monk who delights in effort moves forward like fire.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -563,7 +567,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 34",
       "text": "As a fish taken from his watery home and thrown on dry ground, our thought trembles all over in order to escape the dominion of Mara (the tempter).",
-      "shortText": "As a fish taken from his watery home… our thought trembles all over",
+      "shortText": "Like a fish on land, the mind trembles to escape temptation.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -585,7 +590,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 37",
       "text": "Those who bridle their mind which travels far, moves about alone, is without a body, and hides in the chamber (of the heart), will be free from the bonds of Mara (the tempter).",
-      "shortText": "Those who bridle their mind… will be free from the bonds of Mara",
+      "shortText": "Who reins in the wandering mind escapes the tempter’s bonds.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -618,7 +624,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 40",
       "text": "Knowing that this body is (fragile) like a jar, and making this thought firm like a fortress, one should attack Mara (the tempter) with the weapon of knowledge, one should watch him when conquered, and should never rest.",
-      "shortText": "Knowing that this body is (fragile) like a jar… should never rest.",
+      "shortText": "The body is fragile; fight the tempter with knowledge.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -651,7 +658,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 46",
       "text": "He who knows that this body is like froth, and has learnt that it is as unsubstantial as a mirage, will break the flower-pointed arrow of Mara, and never see the king of death.",
-      "shortText": "He who knows that this body is like froth… as unsubstantial as a mirage",
+      "shortText": "Who sees the body as froth and mirage escapes death’s king.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -684,7 +692,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 52",
       "text": "But, like a beautiful flower, full of colour and full of scent, are the fine and fruitful words of him who acts accordingly.",
-      "shortText": "Like a beautiful flower… full of scent, are the fine and fruitful words",
+      "shortText": "Words backed by action are like a flower full of scent.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -728,7 +737,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 58–59",
       "text": "As on a heap of rubbish cast upon the highway the lily will grow full of sweet perfume and delight, thus the disciple of the truly enlightened Buddha shines forth by his knowledge among those who are like rubbish, among the people that walk in darkness.",
-      "shortText": "As on a heap of rubbish… the lily will grow full of sweet perfume and delight",
+      "shortText": "Like a lily on a rubbish heap, the disciple shines.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -805,7 +815,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 69",
       "text": "As long as the evil deed done does not bear fruit, the fool thinks it is like honey; but when it ripens, then the fool suffers grief.",
-      "shortText": "As long as the evil deed… does not bear fruit, the fool thinks it is like honey",
+      "shortText": "The fool thinks evil sweet as honey, until it ripens.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -1146,7 +1157,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 121",
       "text": "Let no man think lightly of evil, saying in his heart, It will not come nigh unto me. Even by the falling of water-drops a water-pot is filled; the fool becomes full of evil, even if he gather it little by little.",
-      "shortText": "Let no man think lightly of evil… It will not come nigh unto me.",
+      "shortText": "Think not lightly of evil: drop by drop, a water-pot fills.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -1190,7 +1202,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 127",
       "text": "Not in the sky, not in the midst of the sea, not if we enter into the clefts of the mountains, is there known a spot in the whole world where a man might be freed from an evil deed.",
-      "shortText": "Not in the sky, not in the midst of the sea… is there known a spot",
+      "shortText": "Nowhere in the world can one escape an evil deed.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -1212,7 +1225,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 132",
       "text": "He who seeking his own happiness does not punish or kill beings who also long for happiness, will find happiness after death.",
-      "shortText": "He who… does not punish or kill beings who also long for happiness",
+      "shortText": "Who harms none who seek happiness finds it after death.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -1256,7 +1270,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 142",
       "text": "He who, though dressed in fine apparel, exercises tranquillity, is quiet, subdued, restrained, chaste, and has ceased to find fault with all other beings, he indeed is a Brahmana, an ascetic (sramana), a friar (bhikshu).",
-      "shortText": "He who… has ceased to find fault with all other beings",
+      "shortText": "Even in fine clothes, one calm and restrained is truly holy.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -1267,7 +1282,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 143",
       "text": "Is there in this world any man so restrained by humility that he does not mind reproof, as a well-trained horse the whip?",
-      "shortText": "Is there… any man so restrained by humility that he does not mind reproof",
+      "shortText": "Who is so humble he minds no reproof, like a trained horse?",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -1278,7 +1294,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 144",
       "text": "Like a well-trained horse when touched by the whip, be ye active and lively, and by faith, by virtue, by energy, by meditation, by discernment of the law you will overcome this great pain (of reproof), perfect in knowledge and in behaviour, and never forgetful.",
-      "shortText": "By faith, by virtue, by energy, by meditation… you will overcome this great pain",
+      "shortText": "By faith, virtue, effort and meditation, you overcome pain.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -1300,7 +1317,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 147",
       "text": "Look at this dressed-up lump, covered with wounds, joined together, sickly, full of many thoughts, which has no strength, no hold!",
-      "shortText": "Look at this dressed-up lump… which has no strength, no hold!",
+      "shortText": "See this dressed-up body: wounded, sickly, with no strength!",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -1355,7 +1373,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 156",
       "text": "Men who have not observed proper discipline, and have not gained treasure in their youth, lie, like broken bows, sighing after the past.",
-      "shortText": "Men who have not observed proper discipline… lie, like broken bows",
+      "shortText": "Without discipline in youth, men lie like broken bows.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -1476,7 +1495,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 171",
       "text": "Come, look at this glittering world, like unto a royal chariot; the foolish are immersed in it, but the wise do not touch it.",
-      "shortText": "Come, look at this glittering world… the foolish are immersed in it",
+      "shortText": "Fools sink into this glittering world; the wise do not.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -1487,7 +1507,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 172",
       "text": "He who formerly was reckless and afterwards became sober, brightens up this world, like the moon when freed from clouds.",
-      "shortText": "He who… was reckless and afterwards became sober, brightens up this world",
+      "shortText": "The reckless who become sober light the world like the moon.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -1839,7 +1860,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 219–220",
       "text": "Kinsmen, friends, and lovers salute a man who has been long away, and returns safe from afar. In like manner his good works receive him who has done good, and has gone from this world to the other;—as kinsmen receive a friend on his return.",
-      "shortText": "His good works receive him who has done good… as kinsmen receive a friend",
+      "shortText": "Good deeds greet the good in the next life, as kin a friend.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -2136,7 +2158,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 262",
       "text": "An envious greedy, dishonest man does not become respectable by means of much talking only, or by the beauty of his complexion.",
-      "shortText": "An envious greedy, dishonest man does not become respectable by… much talking",
+      "shortText": "Talk and looks don’t make a greedy, dishonest man respected.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -2290,7 +2313,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 286",
       "text": "‘Here I shall dwell in the rain, here in winter and summer,’ thus the fool meditates, and does not think of his death.",
-      "shortText": "‘Here I shall dwell in the rain…’ thus the fool… does not think of his death.",
+      "shortText": "The fool plans his seasons ahead and forgets his death.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -2631,7 +2655,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 335",
       "text": "Whomsoever this fierce thirst overcomes, full of poison, in this world, his sufferings increase like the abounding Birana grass.",
-      "shortText": "Whomsoever this fierce thirst overcomes… his sufferings increase",
+      "shortText": "Whoever is gripped by fierce craving sees suffering grow.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -2664,7 +2689,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 338",
       "text": "As a tree, even though it has been cut down, is firm so long as its root is safe, and grows again, thus, unless the feeders of thirst are destroyed, the pain (of life) will return again and again.",
-      "shortText": "As a tree, even though it has been cut down… grows again",
+      "shortText": "Like a cut tree, pain regrows until craving is uprooted.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -2719,7 +2745,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 346",
       "text": "That fetter wise people call strong which drags down, yields, but is difficult to undo; after having cut this at last, people leave the world, free from cares, and leaving desires and pleasures behind.",
-      "shortText": "That fetter wise people call strong which… is difficult to undo",
+      "shortText": "The strong fetter is hard to undo; who cuts it goes free.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -2763,7 +2790,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 350",
       "text": "If a man delights in quieting doubts, and, always reflecting, dwells on what is not delightful (the impurity of the body, &c.), he certainly will remove, nay, he will cut the fetter of Mara.",
-      "shortText": "If a man delights in quieting doubts… he will cut the fetter of Mara.",
+      "shortText": "Who loves to quiet his doubts will cut the tempter’s fetter.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -2851,7 +2879,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 363",
       "text": "The Bhikshu who controls his mouth, who speaks wisely and calmly, who teaches the meaning and the law, his word is sweet.",
-      "shortText": "The Bhikshu who controls his mouth… his word is sweet.",
+      "shortText": "The words of a monk who speaks wisely and calmly are sweet.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -2895,7 +2924,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 367",
       "text": "He who never identifies himself with name and form, and does not grieve over what is no more, he indeed is called a Bhikshu.",
-      "shortText": "He who… does not grieve over what is no more",
+      "shortText": "The true monk holds to no name or form and mourns no loss.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -2906,7 +2936,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 368",
       "text": "The Bhikshu who acts with kindness, who is calm in the doctrine of Buddha, will reach the quiet place (Nirvana), cessation of natural desires, and happiness.",
-      "shortText": "The Bhikshu who acts with kindness… will reach the quiet place",
+      "shortText": "A monk who acts with kindness and calm will reach Nirvana.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -2994,7 +3025,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 378",
       "text": "The Bhikshu whose body and tongue and mind are quieted, who is collected, and has rejected the baits of the world, he is called quiet.",
-      "shortText": "Whose body and tongue and mind are quieted… he is called quiet.",
+      "shortText": "One whose body, speech and mind are still is truly quiet.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -3203,7 +3235,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 404",
       "text": "Him I call indeed a Brahmana who keeps aloof both from laymen and from mendicants, who frequents no houses, and has but few desires.",
-      "shortText": "Him I call indeed a Brahmana who… has but few desires.",
+      "shortText": "The truly holy person wants little.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"
@@ -3302,7 +3335,8 @@
       "scripture": "Dhammapada",
       "reference": "Dhammapada 414",
       "text": "Him I call indeed a Brahmana who has traversed this miry road, the impassable world and its vanity, who has gone through, and reached the other shore, is thoughtful, guileless, free from doubts, free from attachment, and content.",
-      "shortText": "Who has traversed this miry road… and reached the other shore",
+      "shortText": "The truly holy have crossed the miry road to the far shore.",
+      "shortSummary": true,
       "contentType": "translation_excerpt",
       "language": "en",
       "attribution": "Translated by F. Max Müller"

@@ -34,6 +34,13 @@ struct WithinWidgetEntryView: View {
     private var shortText: String { entry.note?.body ?? teaching.shortText }
     private var caption: String { entry.note.map { "From \($0.from)" } ?? teaching.reference }
 
+    /// The short form is a summary in plain words, not the passage itself.
+    private var shortIsSummary: Bool { entry.note == nil && teaching.shortSummary == true }
+
+    /// The caption beside [shortText]: a summary is credited as "After …" so
+    /// it's never passed off as the passage's exact words.
+    private var shortCaption: String { shortIsSummary ? "After \(teaching.reference)" : caption }
+
     var body: some View {
         switch family {
         case .accessoryRectangular: lockScreen
@@ -54,18 +61,33 @@ struct WithinWidgetEntryView: View {
             ViewThatFits(in: .vertical) {
                 VStack(alignment: .leading, spacing: 1) {
                     quote(shortText, size: 13)
-                    Text(caption)
-                        .font(.system(size: 10, weight: .medium))
-                        .foregroundStyle(.secondary)
-                        .widgetAccentable()
+                    lockCaption
                 }
-                quote(shortText, size: 13)
+                // A summary always keeps its "After …" caption, shrinking to
+                // fit rather than dropping it (summaries are kept short).
+                if shortIsSummary {
+                    VStack(alignment: .leading, spacing: 1) {
+                        quote(shortText, size: 13)
+                        lockCaption
+                    }
                     .minimumScaleFactor(0.75)
+                } else {
+                    quote(shortText, size: 13)
+                        .minimumScaleFactor(0.75)
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
         }
+    }
+
+    private var lockCaption: some View {
+        Text(shortCaption)
+            .font(.system(size: 10, weight: .medium))
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .widgetAccentable()
     }
 
     // MARK: Home screen
@@ -80,7 +102,7 @@ struct WithinWidgetEntryView: View {
                 .foregroundStyle(Color.withinPaper)
                 .minimumScaleFactor(0.75)
             Spacer(minLength: 8)
-            reference
+            reference(shortCaption)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
@@ -96,19 +118,26 @@ struct WithinWidgetEntryView: View {
             .foregroundStyle(Color.withinSage)
             .widgetAccentable()
             Spacer(minLength: 8)
-            // Prefer the full passage; fall back to the short form if it won't fit.
+            // Prefer the full passage; fall back to the short form (and its
+            // caption) if it won't fit.
             ViewThatFits(in: .vertical) {
-                quote(text, size: 15)
-                quote(shortText, size: 16)
+                VStack(alignment: .leading, spacing: 0) {
+                    quote(text, size: 15)
+                    Spacer(minLength: 8)
+                    reference(caption)
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    quote(shortText, size: 16)
+                    Spacer(minLength: 8)
+                    reference(shortCaption)
+                }
             }
             .foregroundStyle(Color.withinPaper)
-            Spacer(minLength: 8)
-            reference
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
-    private var reference: some View {
+    private func reference(_ caption: String) -> some View {
         Text(caption)
             .font(.system(size: 11, weight: .medium))
             .foregroundStyle(Color.withinSage)

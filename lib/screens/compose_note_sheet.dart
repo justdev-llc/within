@@ -225,7 +225,7 @@ class _ComposeNoteSheetState extends State<ComposeNoteSheet> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          teaching.reference,
+                          teaching.shortReference,
                           style: const TextStyle(
                             fontSize: 12,
                             color: WithinColors.sage,

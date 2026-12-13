@@ -74,7 +74,8 @@
       "scripture": "Motivation",
       "reference": "Epictetus",
       "text": "Men are disturbed not by the things which happen, but by the opinions about the things.",
-      "shortText": "Men are disturbed not by the things which happen, but by the opinions…",
+      "shortText": "We’re upset not by events but by our opinions of them.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Enchiridion, translated by George Long"
@@ -118,7 +119,8 @@
       "scripture": "Motivation",
       "reference": "Booker T. Washington",
       "text": "I have learned that success is to be measured not so much by the position that one has reached in life as by the obstacles which he has overcome while trying to succeed.",
-      "shortText": "Success is to be measured… by the obstacles which he has overcome.",
+      "shortText": "Judge success by obstacles overcome, not position reached.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Up from Slavery"
@@ -294,7 +296,8 @@
       "scripture": "Motivation",
       "reference": "Henry David Thoreau",
       "text": "If one advances confidently in the direction of his dreams, and endeavors to live the life which he has imagined, he will meet with a success unexpected in common hours.",
-      "shortText": "If one advances confidently in the direction of his dreams…",
+      "shortText": "Go boldly toward your dreams, and success will surprise you.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Walden"
@@ -371,7 +374,8 @@
       "scripture": "Motivation",
       "reference": "Epictetus",
       "text": "If you would improve, submit to be considered without sense and foolish with respect to externals.",
-      "shortText": "If you would improve, submit to be considered… foolish",
+      "shortText": "To improve, accept looking foolish about outward things.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Enchiridion, translated by George Long"
@@ -492,7 +496,8 @@
       "scripture": "Motivation",
       "reference": "Ralph Waldo Emerson",
       "text": "It is easy in the world to live after the world’s opinion; it is easy in solitude to live after our own; but the great man is he who in the midst of the crowd keeps with perfect sweetness the independence of solitude.",
-      "shortText": "The great man… keeps with perfect sweetness the independence of solitude.",
+      "shortText": "A great person stays gently independent amid the crowd.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Self-Reliance"
@@ -536,7 +541,8 @@
       "scripture": "Motivation",
       "reference": "James Allen",
       "text": "Men are anxious to improve their circumstances, but are unwilling to improve themselves; they therefore remain bound.",
-      "shortText": "Anxious to improve their circumstances, but… unwilling to improve themselves",
+      "shortText": "People long to improve their lives, not themselves.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "As a Man Thinketh"
@@ -679,7 +685,8 @@
       "scripture": "Motivation",
       "reference": "Ralph Waldo Emerson",
       "text": "The power which resides in him is new in nature, and none but he knows what that is which he can do, nor does he know until he has tried.",
-      "shortText": "None but he knows what that is which he can do… until he has tried.",
+      "shortText": "Only you can know what you can do, and only once you try.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Self-Reliance"
@@ -800,7 +807,8 @@
       "scripture": "Motivation",
       "reference": "Helen Keller",
       "text": "I long to accomplish a great and noble task; but it is my chief duty and joy to accomplish humble tasks as though they were great and noble.",
-      "shortText": "…to accomplish humble tasks as though they were great and noble.",
+      "shortText": "Do humble tasks as though they were great and noble.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Optimism"
@@ -866,7 +874,8 @@
       "scripture": "Motivation",
       "reference": "Ralph Waldo Emerson",
       "text": "To believe your own thought, to believe that what is true for you in your private heart is true for all men,—that is genius.",
-      "shortText": "To believe your own thought… that is genius.",
+      "shortText": "Genius is believing what’s true for you is true for all.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Self-Reliance"
@@ -877,7 +886,8 @@
       "scripture": "Motivation",
       "reference": "Samuel Smiles",
       "text": "The habit at first may seem to have no more strength than a spider’s web; but, once formed, it binds as with a chain of iron.",
-      "shortText": "The habit at first may seem to have no more strength than a spider’s web…",
+      "shortText": "A habit starts weak as a web, then binds like an iron chain.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Self-Help"
@@ -1438,7 +1448,8 @@
       "scripture": "Motivation",
       "reference": "Samuel Smiles",
       "text": "What is done in business must be well done; for it is better to accomplish perfectly a small amount of work, than to half-do ten times as much.",
-      "shortText": "It is better to accomplish perfectly a small amount of work…",
+      "shortText": "Better a little done perfectly than much more half-done.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Self-Help"
@@ -1449,7 +1460,8 @@
       "scripture": "Motivation",
       "reference": "Henry David Thoreau",
       "text": "The cost of a thing is the amount of what I will call life which is required to be exchanged for it, immediately or in the long run.",
-      "shortText": "The cost of a thing is the amount of what I will call life…",
+      "shortText": "A thing’s cost is how much of your life you trade for it.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Walden"
@@ -1570,7 +1582,8 @@
       "scripture": "Motivation",
       "reference": "Epictetus",
       "text": "When any person treats you ill or speaks ill of you, remember that he does this or says this because he thinks that it is his duty.",
-      "shortText": "When any person treats you ill… remember that he… thinks that it is his duty.",
+      "shortText": "If someone wrongs you, remember they think it’s their duty.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Enchiridion, translated by George Long"
@@ -1581,7 +1594,8 @@
       "scripture": "Motivation",
       "reference": "Samuel Smiles",
       "text": "Fifteen minutes a day devoted to self-improvement, will be felt at the end of the year.",
-      "shortText": "Fifteen minutes a day devoted to self-improvement…",
+      "shortText": "Fifteen minutes a day of self-improvement shows in a year.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Self-Help"
@@ -1603,7 +1617,8 @@
       "scripture": "Motivation",
       "reference": "Booker T. Washington",
       "text": "All worry simply consumes, and to no purpose, just so much physical and mental strength that might otherwise be given to effective work.",
-      "shortText": "All worry simply consumes, and to no purpose… strength.",
+      "shortText": "Worry drains strength you could give to useful work.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Up from Slavery"
@@ -1636,7 +1651,8 @@
       "scripture": "Motivation",
       "reference": "Marcus Aurelius",
       "text": "For nowhere either with more quiet or more freedom from trouble does a man retire than into his own soul.",
-      "shortText": "Nowhere… with more quiet… does a man retire than into his own soul.",
+      "shortText": "There’s no quieter, freer retreat than into your own soul.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Meditations, translated by George Long"
@@ -1845,7 +1861,8 @@
       "scripture": "Motivation",
       "reference": "Marcus Aurelius",
       "text": "If any man is able to convince me and show me that I do not think or act right, I will gladly change; for I seek the truth, by which no man was ever injured.",
-      "shortText": "If any man is able to… show me that I do not… act right, I will gladly change",
+      "shortText": "If anyone can show me I’m wrong, I will gladly change.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Meditations, translated by George Long"
@@ -1933,7 +1950,8 @@
       "scripture": "Motivation",
       "reference": "Marcus Aurelius",
       "text": "Remember that to change thy opinion and to follow him who corrects thy error is as consistent with freedom as it is to persist in thy error.",
-      "shortText": "To change thy opinion and to follow him who corrects thy error is… freedom",
+      "shortText": "Accepting correction is as free as clinging to your error.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Meditations, translated by George Long"
@@ -2098,7 +2116,8 @@
       "scripture": "Motivation",
       "reference": "Samuel Smiles",
       "text": "It is the one neck nearer that wins the race and shows the blood; it is the one march more that wins the campaign; the five minutes’ more persistent courage that wins the fight.",
-      "shortText": "…the five minutes’ more persistent courage that wins the fight.",
+      "shortText": "Five more minutes of persistent courage wins the fight.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Self-Help"
@@ -2384,7 +2403,8 @@
       "scripture": "Motivation",
       "reference": "Samuel Smiles",
       "text": "It is not eminent talent that is required to ensure success in any pursuit, so much as purpose,—not merely the power to achieve, but the will to labour energetically and perseveringly.",
-      "shortText": "Not merely the power to achieve, but the will to labour energetically…",
+      "shortText": "Success takes purpose and steady effort more than talent.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Self-Help"
@@ -2516,7 +2536,8 @@
       "scripture": "Motivation",
       "reference": "Booker T. Washington",
       "text": "I believe that when one can grow to the point where he loves his work, this gives him a kind of strength that is most valuable.",
-      "shortText": "When one can grow to the point where he loves his work… strength.",
+      "shortText": "Learning to love your work gives you a precious strength.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Up from Slavery"
@@ -2538,7 +2559,8 @@
       "scripture": "Motivation",
       "reference": "Epictetus",
       "text": "Therefore we ought to exercise ourselves in small things, and beginning with them to proceed to the greater.",
-      "shortText": "Exercise ourselves in small things, and… proceed to the greater.",
+      "shortText": "Practise on small things first, then go on to greater.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Discourses, translated by George Long"
@@ -2648,7 +2670,8 @@
       "scripture": "Motivation",
       "reference": "Samuel Smiles",
       "text": "It is not tools that make the workman, but the trained skill and perseverance of the man himself.",
-      "shortText": "It is not tools that make the workman…",
+      "shortText": "Skill and perseverance, not tools, make the worker.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Self-Help"
@@ -2824,7 +2847,8 @@
       "scripture": "Motivation",
       "reference": "Henry David Thoreau",
       "text": "I would rather sit on a pumpkin and have it all to myself than be crowded on a velvet cushion.",
-      "shortText": "I would rather sit on a pumpkin and have it all to myself…",
+      "shortText": "I’d rather a pumpkin alone than a crowded velvet cushion.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Walden"
@@ -3198,7 +3222,8 @@
       "scripture": "Motivation",
       "reference": "Seneca",
       "text": "I shall keep watching myself continually, and—a most useful habit—shall review each day.",
-      "shortText": "I shall keep watching myself… and… shall review each day.",
+      "shortText": "I will keep watching myself, and review each day.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Moral Letters, translated by Richard M. Gummere"
@@ -3308,7 +3333,8 @@
       "scripture": "Motivation",
       "reference": "Marcus Aurelius",
       "text": "Thou wilt give thyself relief if thou doest every act of thy life as if it were the last.",
-      "shortText": "…every act of thy life as if it were the last.",
+      "shortText": "Do every act of your life as if it were the last.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Meditations, translated by George Long"
@@ -3440,7 +3466,8 @@
       "scripture": "Motivation",
       "reference": "Confucius",
       "text": "To have faults and not to reform them,—this, indeed, should be pronounced having faults.",
-      "shortText": "To have faults and not to reform them,—this, indeed, should be… having faults.",
+      "shortText": "Having faults and not fixing them is the real fault.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Analects, translated by James Legge"
@@ -3682,7 +3709,8 @@
       "scripture": "Motivation",
       "reference": "Epictetus",
       "text": "Remember that it is not he who reviles you or strikes you, who insults you, but it is your opinion about these things as being insulting.",
-      "shortText": "It is not he who reviles you… who insults you, but it is your opinion",
+      "shortText": "It’s your opinion, not the person, that makes an insult.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Enchiridion, translated by George Long"
@@ -3836,7 +3864,8 @@
       "scripture": "Motivation",
       "reference": "Marcus Aurelius",
       "text": "Let it make no difference to thee whether thou art cold or warm, if thou art doing thy duty; and whether thou art drowsy or satisfied with sleep; and whether ill-spoken of or praised.",
-      "shortText": "Let it make no difference to thee… if thou art doing thy duty",
+      "shortText": "Doing your duty is what counts, not cold, sleep or praise.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Meditations, translated by George Long"
@@ -3935,7 +3964,8 @@
       "scripture": "Motivation",
       "reference": "Marcus Aurelius",
       "text": "If thou workest at that which is before thee, following right reason seriously, vigorously, calmly, without allowing anything else to distract thee…",
-      "shortText": "If thou workest at that which is before thee… seriously, vigorously, calmly",
+      "shortText": "Work at what’s before you seriously, vigorously, calmly.",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Meditations, translated by George Long"
@@ -3968,7 +3998,8 @@
       "scripture": "Motivation",
       "reference": "Marcus Aurelius",
       "text": "When thou hast done a good act and another has received it, why dost thou still look for a third thing besides these, as fools do, either to have the reputation of having done a good act or to obtain a return?",
-      "shortText": "When thou hast done a good act… why dost thou still look for a third thing",
+      "shortText": "Once you’ve done good, why seek praise or a return as well?",
+      "shortSummary": true,
       "contentType": "quotation",
       "language": "en",
       "attribution": "Meditations, translated by George Long"

@@ -12,6 +12,9 @@ void main() {
   // Roughly three lines in the lock screen's accessoryRectangular widget.
   const maxShortTextLength = 80;
 
+  // Summaries leave room for their "After <reference>" caption.
+  const maxSummaryLength = 60;
+
   const idPrefixes = {
     Tradition.buddhism: 'buddha',
     Tradition.christianity: 'bible',
@@ -58,6 +61,18 @@ void main() {
             lessThanOrEqualTo(maxShortTextLength),
             reason: '"${teaching.shortText}"',
           );
+          if (teaching.shortIsSummary) {
+            // Short enough that its "After …" caption always fits beside it
+            // on the lock screen, and plainly worded, not a cut excerpt.
+            expect(
+              teaching.shortText.length,
+              lessThanOrEqualTo(maxSummaryLength),
+              reason: '"${teaching.shortText}"',
+            );
+            expect(teaching.shortText, isNot(contains('…')));
+            expect(teaching.shortText, isNot(contains('"')));
+            expect(teaching.shortReference, 'After ${teaching.reference}');
+          }
           // Today's teaching can be sent to a friend as a note.
           expect(
             NotesService.problemWith(teaching.shortText),

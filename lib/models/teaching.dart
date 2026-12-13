@@ -35,6 +35,7 @@ class Teaching {
     required this.contentType,
     required this.language,
     this.attribution,
+    this.shortIsSummary = false,
   });
 
   factory Teaching.fromJson(Map<String, dynamic> json) => Teaching(
@@ -47,6 +48,7 @@ class Teaching {
     contentType: ContentType.fromJson(json['contentType'] as String),
     language: json['language'] as String,
     attribution: json['attribution'] as String?,
+    shortIsSummary: json['shortSummary'] as bool? ?? false,
   );
 
   final String id;
@@ -57,8 +59,17 @@ class Teaching {
   /// Full text shown in the app and medium widget.
   final String text;
 
-  /// Widget-friendly version for the lock screen and small widget.
+  /// Widget-friendly version for the lock screen and small widget: the
+  /// passage's own words, or a summary of it if [shortIsSummary].
   final String shortText;
+
+  /// [shortText] is a summary in plain words, not an excerpt, so it's
+  /// credited as "After [reference]" rather than as the passage itself.
+  final bool shortIsSummary;
+
+  /// What to credit [shortText] to; must match `shortCaption` in
+  /// `WithinWidget.swift`.
+  String get shortReference => shortIsSummary ? 'After $reference' : reference;
 
   final ContentType contentType;
   final String language;
@@ -79,5 +90,6 @@ class Teaching {
     'contentType': contentType.jsonValue,
     'language': language,
     if (attribution != null) 'attribution': attribution,
+    if (shortIsSummary) 'shortSummary': true,
   };
 }
